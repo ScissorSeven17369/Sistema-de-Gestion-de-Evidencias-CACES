@@ -1,0 +1,1184 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sistema de Gestión de Evidencias - CACES</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+<style>
+:root { --primary: #1a3a5c; --primary-light: #2c5282; --primary-dark: #0f2440; --accent: #e8b830; --sidebar-width: 260px; --header-height: 60px; --bg-light: #f4f6f9; --card-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+* { box-sizing: border-box; }
+body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: var(--bg-light); margin: 0; height: 100vh; overflow: hidden; }
+#loginScreen { display:flex;align-items:center;justify-content:center;min-height:100vh;background:linear-gradient(135deg,var(--primary-dark) 0%,var(--primary) 50%,var(--primary-light) 100%);position:relative; }
+#loginScreen::before { content:'';position:absolute;top:0;left:0;right:0;bottom:0;background:url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 320"><path fill="rgba(255,255,255,0.03)" d="M0,96L48,112C96,128,192,160,288,186.7C384,213,480,235,576,213.3C672,192,768,128,864,128C960,128,1056,192,1152,208C1248,224,1344,192,1392,176L1440,160L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z"/></svg>') no-repeat bottom;background-size:cover; }
+.login-card { background:white;border-radius:16px;padding:40px;width:420px;max-width:90vw;box-shadow:0 20px 60px rgba(0,0,0,0.3);position:relative;z-index:1; }
+.login-card .logo { text-align:center;margin-bottom:30px; }
+.login-card .logo i { font-size:48px;color:var(--primary); }
+.login-card .logo h2 { color:var(--primary);font-weight:700;margin-top:10px;font-size:1.3rem; }
+.login-card .logo p { color:#6c757d;font-size:0.85rem;margin:0; }
+.login-card .form-control { border-radius:8px;padding:12px 16px;border:2px solid #e9ecef; }
+.login-card .form-control:focus { border-color:var(--primary);box-shadow:none; }
+.login-card .btn-primary { background:var(--primary);border:none;border-radius:8px;padding:12px;font-weight:600;width:100%;transition:all 0.2s; }
+.login-card .btn-primary:hover { background:var(--primary-light);transform:translateY(-1px); }
+.login-error { color:#dc3545;font-size:0.85rem;display:none;margin-bottom:10px;text-align:center; }
+#app { display:none;height:100vh; }
+.app-layout { display:flex;height:100vh; }
+.app-header { position:fixed;top:0;left:var(--sidebar-width);right:0;height:var(--header-height);background:white;border-bottom:1px solid #e9ecef;display:flex;align-items:center;padding:0 24px;z-index:100;box-shadow:0 1px 3px rgba(0,0,0,0.04); }
+.app-header .page-title { font-size:1.1rem;font-weight:600;color:var(--primary); }
+.app-header .user-info { display:flex;align-items:center;gap:16px;margin-left:auto; }
+.app-header .user-info .avatar { width:36px;height:36px;border-radius:50%;background:var(--primary);color:white;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:0.85rem; }
+.app-header .notif-btn { position:relative;background:none;border:none;color:#6c757d;font-size:1.2rem;cursor:pointer; }
+.app-header .notif-btn .badge { position:absolute;top:-6px;right:-6px;font-size:0.6rem; }
+.sidebar { width:var(--sidebar-width);background:var(--primary-dark);color:white;display:flex;flex-direction:column;position:fixed;top:0;left:0;bottom:0;z-index:200;transition:transform 0.3s; }
+.sidebar-brand { padding:18px 20px;border-bottom:1px solid rgba(255,255,255,0.1);display:flex;align-items:center;gap:12px; }
+.sidebar-brand i { font-size:28px;color:var(--accent); }
+.sidebar-brand div { line-height:1.2; }
+.sidebar-brand strong { font-size:0.9rem;display:block; }
+.sidebar-brand small { font-size:0.7rem;opacity:0.7; }
+.sidebar-nav { padding:12px 0;flex:1;overflow-y:auto; }
+.sidebar-nav .nav-section { padding:8px 20px 4px;font-size:0.7rem;text-transform:uppercase;letter-spacing:1px;opacity:0.5; }
+.sidebar-nav .nav-item { display:flex;align-items:center;gap:12px;padding:10px 20px;cursor:pointer;color:rgba(255,255,255,0.7);transition:all 0.2s;border-left:3px solid transparent;text-decoration:none;font-size:0.9rem; }
+.sidebar-nav .nav-item:hover { background:rgba(255,255,255,0.08);color:white; }
+.sidebar-nav .nav-item.active { background:rgba(255,255,255,0.12);color:white;border-left-color:var(--accent); }
+.sidebar-nav .nav-item i { width:20px;text-align:center;font-size:1rem; }
+.sidebar-user { padding:14px 20px;border-top:1px solid rgba(255,255,255,0.1);display:flex;align-items:center;gap:12px; }
+.sidebar-user .avatar-sm { width:34px;height:34px;border-radius:50%;background:var(--accent);color:var(--primary-dark);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:0.8rem; }
+.sidebar-user div { line-height:1.3; }
+.sidebar-user strong { font-size:0.8rem;display:block; }
+.sidebar-user small { font-size:0.65rem;opacity:0.6; }
+.sidebar .logout-btn { padding:10px 20px;color:rgba(255,255,255,0.5);cursor:pointer;font-size:0.85rem;transition:0.2s;display:flex;align-items:center;gap:10px;border-top:1px solid rgba(255,255,255,0.05); }
+.sidebar .logout-btn:hover { color:#ff6b6b;background:rgba(255,0,0,0.05); }
+.main-content { margin-left:var(--sidebar-width);margin-top:var(--header-height);padding:24px;flex:1;overflow-y:auto;height:calc(100vh - var(--header-height)); }
+.card { border:none;border-radius:12px;box-shadow:var(--card-shadow);margin-bottom:20px; }
+.card-header { background:white;border-bottom:1px solid #f0f0f0;padding:16px 20px;font-weight:600;color:var(--primary);border-radius:12px 12px 0 0 !important; }
+.stat-card { border-radius:12px;padding:20px;color:white;position:relative;overflow:hidden; }
+.stat-card .icon { font-size:3rem;opacity:0.2;position:absolute;right:16px;top:10px; }
+.stat-card .number { font-size:2rem;font-weight:700;line-height:1.2; }
+.stat-card .label { font-size:0.85rem;opacity:0.9; }
+.stat-card.bg-primary { background:linear-gradient(135deg,#1a3a5c,#2c5282); }
+.stat-card.bg-success { background:linear-gradient(135deg,#276749,#48bb78); }
+.stat-card.bg-warning { background:linear-gradient(135deg,#975a16,#ecc94b); }
+.stat-card.bg-info { background:linear-gradient(135deg,#2c5282,#63b3ed); }
+.stat-card.bg-danger { background:linear-gradient(135deg,#9b2c2c,#fc8181); }
+.stat-card-sm { padding:14px 16px;border-radius:10px; }
+.stat-card-sm .number { font-size:1.4rem; }
+.stat-card-sm .label { font-size:0.75rem; }
+.progress { height:8px;border-radius:4px; }
+.progress-bar { border-radius:4px; }
+.countdown-box { background:var(--primary-dark);color:white;border-radius:12px;padding:20px;text-align:center; }
+.countdown-box .time { font-size:2.2rem;font-weight:700;font-family:monospace;letter-spacing:2px; }
+.countdown-box .label { font-size:0.8rem;opacity:0.7; }
+.table th { border-top:none;color:#6c757d;font-weight:600;font-size:0.8rem;text-transform:uppercase;letter-spacing:0.5px; }
+.table td { vertical-align:middle; }
+.table-actions { display:flex;gap:6px; }
+.btn-sm { border-radius:6px; }
+.badge-status { padding:4px 10px;border-radius:20px;font-weight:500;font-size:0.75rem; }
+.badge-complete { background:#c6f6d5;color:#22543d; }
+.badge-pending { background:#fefcbf;color:#744210; }
+.badge-review { background:#bee3f8;color:#2a4365; }
+.badge-late { background:#fed7d7;color:#9b2c2c; }
+.form-label { font-weight:500;font-size:0.85rem;color:#4a5568; }
+.modal-content { border:none;border-radius:12px; }
+.modal-header { border-bottom:1px solid #f0f0f0; }
+.alert-bar { padding:10px 16px;border-radius:8px;margin-bottom:8px;display:flex;align-items:center;gap:10px;font-size:0.85rem; }
+.alert-bar.warning { background:#fefcbf;color:#744210; }
+.alert-bar.info { background:#bee3f8;color:#2a4365; }
+.alert-bar.danger { background:#fed7d7;color:#9b2c2c; }
+.alert-bar.success { background:#c6f6d5;color:#22543d; }
+.drop-zone { border:2px dashed #cbd5e0;border-radius:12px;padding:30px;text-align:center;cursor:pointer;transition:0.2s;background:#f7fafc; }
+.drop-zone:hover, .drop-zone.dragover { border-color:var(--primary);background:#ebf4ff; }
+.drop-zone i { font-size:3rem;color:#a0aec0; }
+.drop-zone p { margin:8px 0 0;color:#718096; }
+@media (max-width:768px) { .sidebar { transform:translateX(-100%); } .sidebar.open { transform:translateX(0); } .main-content { margin-left:0; } .app-header { left:0; } .sidebar-overlay { display:none;position:fixed;inset:0;background:rgba(0,0,0,0.4);z-index:150; } .sidebar-overlay.show { display:block; } .login-card { padding:24px; } }
+::-webkit-scrollbar { width:6px; }
+::-webkit-scrollbar-track { background:transparent; }
+::-webkit-scrollbar-thumb { background:#cbd5e0;border-radius:3px; }
+::-webkit-scrollbar-thumb:hover { background:#a0aec0; }
+.fade-in { animation:fadeIn 0.3s ease-in; }
+@keyframes fadeIn { from { opacity:0;transform:translateY(10px); } to { opacity:1;transform:translateY(0); } }
+.empty-state { text-align:center;padding:40px 20px;color:#a0aec0; }
+.empty-state i { font-size:3rem;margin-bottom:12px; }
+.task-item { display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #f0f0f0; }
+.task-item:last-child { border-bottom:none; }
+.task-item .task-info { flex:1; }
+.task-item .task-info .task-title { font-size:0.85rem;font-weight:500; }
+.task-item .task-info .task-meta { font-size:0.75rem;color:#a0aec0; }
+</style>
+</head>
+<body>
+<div id="loginScreen">
+  <div class="login-card">
+    <div class="logo">
+      <i class="fas fa-university"></i>
+      <h2>Sistema de Gestión de Evidencias</h2>
+      <p>Área Ciencias de la Vida y Tecnologías - CACES</p>
+    </div>
+    <div class="login-error" id="loginError">Usuario o contraseña incorrectos</div>
+    <form id="loginForm" onsubmit="return handleLogin(event)">
+      <div class="mb-3">
+        <label class="form-label">Usuario</label>
+        <input type="text" class="form-control" id="loginUser" placeholder="Ingrese su usuario" required autocomplete="off">
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Contraseña</label>
+        <input type="password" class="form-control" id="loginPass" placeholder="Ingrese su contraseña" required>
+      </div>
+      <button type="submit" class="btn btn-primary">Iniciar Sesión</button>
+    </form>
+    <div class="text-center mt-3">
+      <small class="text-muted">¿Olvidó su contraseña? Contacte al administrador</small>
+    </div>
+  </div>
+</div>
+<div id="app">
+  <div class="app-layout">
+    <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+    <nav class="sidebar" id="sidebar">
+      <div class="sidebar-brand">
+        <i class="fas fa-university"></i>
+        <div><strong>SGE-CACES</strong><small>Gestión de Evidencias</small></div>
+      </div>
+      <div class="sidebar-nav" id="sidebarNav"></div>
+      <div class="sidebar-user">
+        <div class="avatar-sm" id="sideAvatar">A</div>
+        <div><strong id="sideName">Admin</strong><small id="sideRole">Administrador</small></div>
+      </div>
+      <div class="logout-btn" onclick="handleLogout()"><i class="fas fa-sign-out-alt"></i> Cerrar Sesión</div>
+    </nav>
+    <header class="app-header">
+      <button class="btn d-md-none me-2" onclick="toggleSidebar()" style="background:none;border:none;font-size:1.4rem;"><i class="fas fa-bars"></i></button>
+      <span class="page-title" id="pageTitle">Dashboard</span>
+      <div class="user-info">
+        <button class="notif-btn" onclick="showNotifications()"><i class="fas fa-bell"></i><span class="badge bg-danger rounded-pill" id="notifBadge">0</span></button>
+        <div class="avatar" id="headerAvatar">A</div>
+        <span class="d-none d-md-inline" id="headerName" style="font-size:0.85rem;font-weight:500;">Admin</span>
+      </div>
+    </header>
+    <main class="main-content" id="mainContent"></main>
+  </div>
+</div>
+<div class="modal fade" id="notifModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header"><h5 class="modal-title"><i class="fas fa-bell me-2"></i>Notificaciones</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+      <div class="modal-body" id="notifList"><div class="text-center text-muted py-4">No hay notificaciones</div></div>
+    </div>
+  </div>
+</div>
+<div class="modal fade" id="genericModal" tabindex="-1">
+  <div class="modal-dialog modal-lg modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header"><h5 class="modal-title" id="modalTitle">Modal</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+      <div class="modal-body" id="modalBody"></div>
+      <div class="modal-footer" id="modalFooter"></div>
+    </div>
+  </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+const APP_KEY = 'sge_caces';
+function getSeedData() { return {
+  periods: [
+    { id: 1, name: '2024-2', startDate: '2024-07-01', endDate: '2024-12-31', deadline: '2024-12-15', isActive: false },
+    { id: 2, name: '2025-1', startDate: '2025-01-01', endDate: '2025-06-30', deadline: '2025-06-15', isActive: false },
+    { id: 3, name: '2025-2', startDate: '2025-07-01', endDate: '2025-12-31', deadline: '2025-12-15', isActive: false },
+    { id: 4, name: '2026-1', startDate: '2026-01-01', endDate: '2026-06-30', deadline: '2026-08-15', isActive: true },
+  ],
+  careers: [
+    { id: 1, name: 'Tecnolog\u00eda de la Informaci\u00f3n', group: 1, code: 'TI' },
+    { id: 2, name: 'Software', group: 1, code: 'SW' },
+    { id: 3, name: 'Alimentos', group: 2, code: 'AL' },
+    { id: 4, name: 'Agropecuaria', group: 2, code: 'AG' },
+    { id: 5, name: 'Arquitectura', group: 3, code: 'AR' },
+    { id: 6, name: 'Ingenier\u00eda Civil', group: 3, code: 'IC' },
+    { id: 7, name: 'Electricidad', group: 3, code: 'EL' },
+  ],
+  criteria: [
+    { id: 1, name: 'Plan Curricular', code: 'C1', careerId: 1 },
+    { id: 2, name: 'Organizaci\u00f3n Curricular', code: 'C2', careerId: 1 },
+    { id: 3, name: 'Resultados de Aprendizaje', code: 'C3', careerId: 1 },
+    { id: 4, name: 'Plan Curricular', code: 'C1', careerId: 2 },
+    { id: 5, name: 'Organizaci\u00f3n Curricular', code: 'C2', careerId: 2 },
+    { id: 6, name: 'Pr\u00e1cticas Pre-Profesionales', code: 'C3', careerId: 2 },
+    { id: 7, name: 'Plan Curricular', code: 'C1', careerId: 3 },
+    { id: 8, name: 'Laboratorios y Equipamiento', code: 'C2', careerId: 3 },
+    { id: 9, name: 'Plan Curricular', code: 'C1', careerId: 4 },
+    { id: 10, name: 'Vinculaci\u00f3n con la Sociedad', code: 'C2', careerId: 4 },
+    { id: 11, name: 'Plan Curricular', code: 'C1', careerId: 5 },
+    { id: 12, name: 'Talleres y Laboratorios', code: 'C2', careerId: 5 },
+    { id: 13, name: 'Plan Curricular', code: 'C1', careerId: 6 },
+    { id: 14, name: 'Laboratorios de Suelos y Materiales', code: 'C2', careerId: 6 },
+    { id: 15, name: 'Plan Curricular', code: 'C1', careerId: 7 },
+    { id: 16, name: 'Laboratorios El\u00e9ctricos', code: 'C2', careerId: 7 },
+  ],
+  indicators: [
+    { id: 1, name: 'Pertinencia del Plan de Estudios', code: 'I1', criteriaId: 1 },
+    { id: 2, name: 'Perfil de Egreso', code: 'I2', criteriaId: 1 },
+    { id: 3, name: 'Malla Curricular', code: 'I3', criteriaId: 1 },
+    { id: 4, name: 'Distribuci\u00f3n de Horas', code: 'I1', criteriaId: 2 },
+    { id: 5, name: 'Syllabus de Asignaturas', code: 'I2', criteriaId: 2 },
+    { id: 6, name: 'Evaluaci\u00f3n de Resultados', code: 'I1', criteriaId: 3 },
+    { id: 7, name: 'Titulaci\u00f3n', code: 'I2', criteriaId: 3 },
+    { id: 8, name: 'Pertinencia del Plan de Estudios', code: 'I1', criteriaId: 4 },
+    { id: 9, name: 'Perfil de Egreso', code: 'I2', criteriaId: 4 },
+    { id: 10, name: 'Malla Curricular', code: 'I3', criteriaId: 4 },
+    { id: 11, name: 'Distribuci\u00f3n de Horas', code: 'I1', criteriaId: 5 },
+    { id: 12, name: 'Syllabus de Asignaturas', code: 'I2', criteriaId: 5 },
+    { id: 13, name: 'Convenios Empresariales', code: 'I1', criteriaId: 6 },
+    { id: 14, name: 'Pr\u00e1cticas Estudiantiles', code: 'I2', criteriaId: 6 },
+    { id: 15, name: 'Pertinencia del Plan de Estudios', code: 'I1', criteriaId: 7 },
+    { id: 16, name: 'Perfil de Egreso', code: 'I2', criteriaId: 7 },
+    { id: 17, name: 'Malla Curricular', code: 'I3', criteriaId: 7 },
+    { id: 18, name: 'Equipos de Laboratorio', code: 'I1', criteriaId: 8 },
+    { id: 19, name: 'Protocolos de Seguridad', code: 'I2', criteriaId: 8 },
+    { id: 20, name: 'Pertinencia del Plan de Estudios', code: 'I1', criteriaId: 9 },
+    { id: 21, name: 'Perfil de Egreso', code: 'I2', criteriaId: 9 },
+    { id: 22, name: 'Proyectos de Vinculaci\u00f3n', code: 'I1', criteriaId: 10 },
+    { id: 23, name: 'Impacto Social', code: 'I2', criteriaId: 10 },
+    { id: 24, name: 'Pertinencia del Plan de Estudios', code: 'I1', criteriaId: 11 },
+    { id: 25, name: 'Perfil de Egreso', code: 'I2', criteriaId: 11 },
+    { id: 26, name: 'Malla Curricular', code: 'I3', criteriaId: 11 },
+    { id: 27, name: 'Equipamiento de Talleres', code: 'I1', criteriaId: 12 },
+    { id: 28, name: 'Normas de Seguridad', code: 'I2', criteriaId: 12 },
+    { id: 29, name: 'Pertinencia del Plan de Estudios', code: 'I1', criteriaId: 13 },
+    { id: 30, name: 'Perfil de Egreso', code: 'I2', criteriaId: 13 },
+    { id: 31, name: 'Malla Curricular', code: 'I3', criteriaId: 13 },
+    { id: 32, name: 'Laboratorio de Suelos', code: 'I1', criteriaId: 14 },
+    { id: 33, name: 'Laboratorio de Materiales', code: 'I2', criteriaId: 14 },
+    { id: 34, name: 'Pertinencia del Plan de Estudios', code: 'I1', criteriaId: 15 },
+    { id: 35, name: 'Perfil de Egreso', code: 'I2', criteriaId: 15 },
+    { id: 36, name: 'Malla Curricular', code: 'I3', criteriaId: 15 },
+    { id: 37, name: 'Subestaciones El\u00e9ctricas', code: 'I1', criteriaId: 16 },
+    { id: 38, name: 'Seguridad El\u00e9ctrica', code: 'I2', criteriaId: 16 },
+  ],
+  elements: [
+    { id: 1, name: 'Documento del Plan de Estudios', indicatorId: 1 },
+    { id: 2, name: 'Informe de Pertinencia', indicatorId: 1 },
+    { id: 3, name: 'Perfil de Egreso aprobado', indicatorId: 2 },
+    { id: 4, name: 'Malla Curricular vigente', indicatorId: 3 },
+    { id: 5, name: 'Tabla de Distribuci\u00f3n de Horas', indicatorId: 4 },
+    { id: 6, name: 'Syllabus aprobados', indicatorId: 5 },
+    { id: 7, name: 'Informe de Resultados', indicatorId: 6 },
+    { id: 8, name: 'Reglamento de Titulaci\u00f3n', indicatorId: 7 },
+    { id: 9, name: 'Documento del Plan de Estudios SW', indicatorId: 8 },
+    { id: 10, name: 'Perfil de Egreso SW', indicatorId: 9 },
+    { id: 11, name: 'Malla Curricular SW', indicatorId: 10 },
+    { id: 12, name: 'Convenios vigentes', indicatorId: 13 },
+    { id: 13, name: 'Registro de pr\u00e1cticas', indicatorId: 14 },
+    { id: 14, name: 'Plan de Estudios Alimentos', indicatorId: 15 },
+    { id: 15, name: 'Perfil de Egreso Alimentos', indicatorId: 16 },
+    { id: 16, name: 'Malla Curricular Alimentos', indicatorId: 17 },
+    { id: 17, name: 'Inventario de equipos', indicatorId: 18 },
+    { id: 18, name: 'Protocolos de bioseguridad', indicatorId: 19 },
+    { id: 19, name: 'Plan de Estudios Agropecuaria', indicatorId: 20 },
+    { id: 20, name: 'Perfil de Egreso Agropecuaria', indicatorId: 21 },
+    { id: 21, name: 'Proyectos ejecutados', indicatorId: 22 },
+    { id: 22, name: 'Informe de impacto', indicatorId: 23 },
+    { id: 23, name: 'Plan de Estudios Arquitectura', indicatorId: 24 },
+    { id: 24, name: 'Perfil de Egreso Arquitectura', indicatorId: 25 },
+    { id: 25, name: 'Malla Curricular Arquitectura', indicatorId: 26 },
+    { id: 26, name: 'Inventario de talleres', indicatorId: 27 },
+    { id: 27, name: 'Normas de seguridad talleres', indicatorId: 28 },
+    { id: 28, name: 'Plan de Estudios Civil', indicatorId: 29 },
+    { id: 29, name: 'Perfil de Egreso Civil', indicatorId: 30 },
+    { id: 30, name: 'Malla Curricular Civil', indicatorId: 31 },
+    { id: 31, name: 'Equipos de laboratorio suelos', indicatorId: 32 },
+    { id: 32, name: 'Equipos de laboratorio materiales', indicatorId: 33 },
+    { id: 33, name: 'Plan de Estudios Electricidad', indicatorId: 34 },
+    { id: 34, name: 'Perfil de Egreso Electricidad', indicatorId: 35 },
+    { id: 35, name: 'Malla Curricular Electricidad', indicatorId: 36 },
+    { id: 36, name: 'Diagrama de subestaciones', indicatorId: 37 },
+    { id: 37, name: 'Manual de seguridad el\u00e9ctrica', indicatorId: 38 },
+  ],
+  users: [
+    { id: 1, username: 'admin', password: 'admin123', name: 'Dr. Fernando Mena', email: 'fmena@sge.edu.ec', role: 'admin', group: null, careers: [] },
+    { id: 2, username: 'resp1', password: 'resp123', name: 'Ing. Carlos L\u00f3pez', email: 'carlos@sge.edu.ec', role: 'responsable', group: 1, careers: ['Tecnolog\u00eda de la Informaci\u00f3n', 'Software'] },
+    { id: 3, username: 'resp2', password: 'resp123', name: 'PhD. Mar\u00eda Garc\u00eda', email: 'mgarcia@sge.edu.ec', role: 'responsable', group: 1, careers: ['Tecnolog\u00eda de la Informaci\u00f3n'] },
+    { id: 4, username: 'resp3', password: 'resp123', name: 'Ing. Juan Mart\u00ednez', email: 'jmartinez@sge.edu.ec', role: 'responsable', group: 2, careers: ['Alimentos', 'Agropecuaria'] },
+    { id: 5, username: 'resp4', password: 'resp123', name: 'Arq. Laura S\u00e1nchez', email: 'lsanchez@sge.edu.ec', role: 'responsable', group: 3, careers: ['Arquitectura'] },
+    { id: 6, username: 'resp5', password: 'resp123', name: 'Ing. Pedro Ram\u00edrez', email: 'pramirez@sge.edu.ec', role: 'responsable', group: 3, careers: ['Ingenier\u00eda Civil', 'Electricidad'] },
+    { id: 7, username: 'resp6', password: 'resp123', name: 'Ing. Ana Torres', email: 'atorres@sge.edu.ec', role: 'responsable', group: 2, careers: ['Alimentos'] },
+  ],
+  evidences: [
+    { id: 1, periodId: 3, careerId: 1, criteriaId: 1, indicatorId: 1, elementId: 1, desc: 'Plan de estudios TI aprobado por Consejo Directivo 15/11/2025', files: ['plan_estudios_TI_2025.pdf'], uploadDate: '2025-11-20', responsible: 'Ing. Carlos L\u00f3pez', status: 'complete', obs: '', history: [{a:'Creaci\u00f3n',d:'2025-11-20',u:'Carlos L\u00f3pez'},{a:'Revisi\u00f3n aprobada',d:'2025-11-25',u:'Dr. Fernando Mena'}] },
+    { id: 2, periodId: 3, careerId: 1, criteriaId: 1, indicatorId: 1, elementId: 2, desc: 'Informe de pertinencia con participaci\u00f3n de empleadores y graduados', files: ['informe_pertinencia_TI_2025.pdf'], uploadDate: '2025-11-22', responsible: 'Ing. Carlos L\u00f3pez', status: 'complete', obs: '', history: [{a:'Creaci\u00f3n',d:'2025-11-22',u:'Carlos L\u00f3pez'}] },
+    { id: 3, periodId: 3, careerId: 1, criteriaId: 1, indicatorId: 2, elementId: 3, desc: 'Perfil de egreso publicado en web institucional y redes sociales', files: ['perfil_egreso_TI_web.pdf','captura_redes.png'], uploadDate: '2025-12-01', responsible: 'PhD. Mar\u00eda Garc\u00eda', status: 'review', obs: 'Actualizar perfil seg\u00fan nuevo redise\u00f1o curricular', history: [{a:'Creaci\u00f3n',d:'2025-12-01',u:'Mar\u00eda Garc\u00eda'}] },
+    { id: 4, periodId: 3, careerId: 1, criteriaId: 1, indicatorId: 3, elementId: 4, desc: 'Malla curricular vigente con 8640 horas distribuidas en 9 semestres', files: ['malla_curricular_TI_2025.pdf','distribucion_creditos.xlsx'], uploadDate: '2025-12-05', responsible: 'Ing. Carlos L\u00f3pez', status: 'complete', obs: '', history: [{a:'Creaci\u00f3n',d:'2025-12-05',u:'Carlos L\u00f3pez'}] },
+    { id: 5, periodId: 3, careerId: 1, criteriaId: 2, indicatorId: 4, elementId: 5, desc: 'Tabla de distribuci\u00f3n de horas por componentes de formaci\u00f3n', files: ['distribucion_horas_TI.xlsx'], uploadDate: '2025-12-10', responsible: 'Ing. Carlos L\u00f3pez', status: 'complete', obs: '', history: [{a:'Creaci\u00f3n',d:'2025-12-10',u:'Carlos L\u00f3pez'}] },
+    { id: 6, periodId: 3, careerId: 1, criteriaId: 2, indicatorId: 5, elementId: 6, desc: 'Syllabus de 45 asignaturas aprobados por Comit\u00e9 Curricular', files: ['syllabus_TI_2025.pdf'], uploadDate: '2025-12-12', responsible: 'PhD. Mar\u00eda Garc\u00eda', status: 'pending', obs: 'Faltan syllabus de 3 asignaturas', history: [{a:'Creaci\u00f3n',d:'2025-12-12',u:'Mar\u00eda Garc\u00eda'}] },
+    { id: 7, periodId: 3, careerId: 1, criteriaId: 3, indicatorId: 6, elementId: 7, desc: 'Informe de resultados de aprendizaje por cohorte 2024-2025', files: ['resultados_aprendizaje_TI.pdf'], uploadDate: '2025-12-15', responsible: 'Ing. Carlos L\u00f3pez', status: 'complete', obs: '', history: [{a:'Creaci\u00f3n',d:'2025-12-15',u:'Carlos L\u00f3pez'}] },
+    { id: 8, periodId: 3, careerId: 2, criteriaId: 4, indicatorId: 8, elementId: 9, desc: 'Plan de estudios Software aprobado por el CES', files: ['plan_estudios_SW_2025.pdf'], uploadDate: '2025-11-18', responsible: 'Ing. Carlos L\u00f3pez', status: 'complete', obs: '', history: [{a:'Creaci\u00f3n',d:'2025-11-18',u:'Carlos L\u00f3pez'}] },
+    { id: 9, periodId: 3, careerId: 2, criteriaId: 4, indicatorId: 9, elementId: 10, desc: 'Perfil de egreso Software con competencias en desarrollo full-stack e IA', files: ['perfil_egreso_SW.pdf'], uploadDate: '2025-12-02', responsible: 'Ing. Carlos L\u00f3pez', status: 'review', obs: 'Actualizar competencias de IA generativa', history: [{a:'Creaci\u00f3n',d:'2025-12-02',u:'Carlos L\u00f3pez'}] },
+    { id: 10, periodId: 3, careerId: 2, criteriaId: 4, indicatorId: 10, elementId: 11, desc: 'Malla curricular Software con \u00e9nfasis en metodolog\u00edas \u00e1giles', files: ['malla_curricular_SW_2025.pdf'], uploadDate: '2025-11-25', responsible: 'Ing. Carlos L\u00f3pez', status: 'complete', obs: '', history: [{a:'Creaci\u00f3n',d:'2025-11-25',u:'Carlos L\u00f3pez'}] },
+    { id: 11, periodId: 3, careerId: 2, criteriaId: 6, indicatorId: 13, elementId: 12, desc: '12 convenios activos con empresas de software', files: ['convenios_SW_2025.pdf'], uploadDate: '2025-12-08', responsible: 'Ing. Carlos L\u00f3pez', status: 'complete', obs: '', history: [{a:'Creaci\u00f3n',d:'2025-12-08',u:'Carlos L\u00f3pez'}] },
+    { id: 12, periodId: 3, careerId: 2, criteriaId: 6, indicatorId: 14, elementId: 13, desc: 'Registro de 45 estudiantes en pr\u00e1cticas pre-profesionales 2025-2', files: ['registro_practicas_SW.xlsx'], uploadDate: '2025-12-20', responsible: 'Ing. Carlos L\u00f3pez', status: 'pending', obs: 'Falta registro de 8 estudiantes', history: [{a:'Creaci\u00f3n',d:'2025-12-20',u:'Carlos L\u00f3pez'}] },
+    { id: 13, periodId: 3, careerId: 3, criteriaId: 7, indicatorId: 15, elementId: 14, desc: 'Plan de estudios Alimentos con enfoque en biotecnolog\u00eda', files: ['plan_estudios_AL_2025.pdf'], uploadDate: '2025-11-15', responsible: 'Ing. Juan Mart\u00ednez', status: 'complete', obs: '', history: [{a:'Creaci\u00f3n',d:'2025-11-15',u:'Juan Mart\u00ednez'}] },
+    { id: 14, periodId: 3, careerId: 3, criteriaId: 7, indicatorId: 16, elementId: 15, desc: 'Perfil de egreso Alimentos con competencias en control de calidad', files: ['perfil_egreso_AL.pdf'], uploadDate: '2025-11-20', responsible: 'Ing. Ana Torres', status: 'complete', obs: '', history: [{a:'Creaci\u00f3n',d:'2025-11-20',u:'Ana Torres'}] },
+    { id: 15, periodId: 3, careerId: 3, criteriaId: 7, indicatorId: 17, elementId: 16, desc: 'Malla curricular Alimentos con 8640 horas y pr\u00e1cticas de laboratorio', files: ['malla_curricular_AL_2025.pdf'], uploadDate: '2025-11-28', responsible: 'Ing. Juan Mart\u00ednez', status: 'complete', obs: '', history: [{a:'Creaci\u00f3n',d:'2025-11-28',u:'Juan Mart\u00ednez'}] },
+    { id: 16, periodId: 3, careerId: 3, criteriaId: 8, indicatorId: 18, elementId: 17, desc: 'Inventario de 34 equipos de laboratorio de alimentos', files: ['inventario_lab_AL.xlsx'], uploadDate: '2025-12-05', responsible: 'Ing. Ana Torres', status: 'review', obs: 'Actualizar calibraci\u00f3n de equipos', history: [{a:'Creaci\u00f3n',d:'2025-12-05',u:'Ana Torres'}] },
+    { id: 17, periodId: 3, careerId: 3, criteriaId: 8, indicatorId: 19, elementId: 18, desc: 'Protocolos de bioseguridad y manipulaci\u00f3n de alimentos', files: [], uploadDate: '', responsible: 'Ing. Ana Torres', status: 'pending', obs: '', history: [] },
+    { id: 18, periodId: 3, careerId: 4, criteriaId: 9, indicatorId: 20, elementId: 19, desc: 'Plan de estudios Agropecuaria con enfoque en agricultura sostenible', files: ['plan_estudios_AG_2025.pdf'], uploadDate: '2025-11-10', responsible: 'Ing. Juan Mart\u00ednez', status: 'complete', obs: '', history: [{a:'Creaci\u00f3n',d:'2025-11-10',u:'Juan Mart\u00ednez'}] },
+    { id: 19, periodId: 3, careerId: 4, criteriaId: 9, indicatorId: 21, elementId: 20, desc: 'Perfil de egreso Agropecuaria - producci\u00f3n sostenible', files: ['perfil_egreso_AG.pdf'], uploadDate: '2025-11-22', responsible: 'Ing. Juan Mart\u00ednez', status: 'complete', obs: '', history: [{a:'Creaci\u00f3n',d:'2025-11-22',u:'Juan Mart\u00ednez'}] },
+    { id: 20, periodId: 3, careerId: 4, criteriaId: 10, indicatorId: 22, elementId: 21, desc: '5 proyectos de vinculaci\u00f3n ejecutados con comunidades rurales', files: ['proyectos_vinculacion_AG.pdf'], uploadDate: '2025-12-10', responsible: 'Ing. Juan Mart\u00ednez', status: 'complete', obs: '', history: [{a:'Creaci\u00f3n',d:'2025-12-10',u:'Juan Mart\u00ednez'}] },
+    { id: 21, periodId: 3, careerId: 4, criteriaId: 10, indicatorId: 23, elementId: 22, desc: 'Informe de impacto ODS de proyectos de vinculaci\u00f3n', files: [], uploadDate: '', responsible: 'Ing. Juan Mart\u00ednez', status: 'pending', obs: 'Pendiente de elaboraci\u00f3n', history: [] },
+    { id: 22, periodId: 3, careerId: 5, criteriaId: 11, indicatorId: 24, elementId: 23, desc: 'Plan de estudios Arquitectura: dise\u00f1o sostenible y urbanismo', files: ['plan_estudios_AR_2025.pdf'], uploadDate: '2025-11-12', responsible: 'Arq. Laura S\u00e1nchez', status: 'complete', obs: '', history: [{a:'Creaci\u00f3n',d:'2025-11-12',u:'Laura S\u00e1nchez'}] },
+    { id: 23, periodId: 3, careerId: 5, criteriaId: 11, indicatorId: 25, elementId: 24, desc: 'Perfil de egreso Arquitectura con competencias BIM', files: ['perfil_egreso_AR.pdf'], uploadDate: '2025-11-30', responsible: 'Arq. Laura S\u00e1nchez', status: 'review', obs: 'Actualizar competencias digitales', history: [{a:'Creaci\u00f3n',d:'2025-11-30',u:'Laura S\u00e1nchez'}] },
+    { id: 24, periodId: 3, careerId: 5, criteriaId: 11, indicatorId: 26, elementId: 25, desc: 'Malla curricular Arquitectura 9000 horas con talleres de dise\u00f1o', files: ['malla_curricular_AR_2025.pdf'], uploadDate: '2025-12-03', responsible: 'Arq. Laura S\u00e1nchez', status: 'complete', obs: '', history: [{a:'Creaci\u00f3n',d:'2025-12-03',u:'Laura S\u00e1nchez'}] },
+    { id: 25, periodId: 3, careerId: 5, criteriaId: 12, indicatorId: 27, elementId: 26, desc: 'Inventario de talleres de maquetas y laboratorio de materiales', files: ['inventario_talleres_AR.xlsx'], uploadDate: '2025-12-15', responsible: 'Arq. Laura S\u00e1nchez', status: 'pending', obs: 'Falta inventario taller de computaci\u00f3n', history: [{a:'Creaci\u00f3n',d:'2025-12-15',u:'Laura S\u00e1nchez'}] },
+    { id: 26, periodId: 3, careerId: 5, criteriaId: 12, indicatorId: 28, elementId: 27, desc: 'Normas de seguridad para talleres de arquitectura', files: [], uploadDate: '', responsible: 'Arq. Laura S\u00e1nchez', status: 'pending', obs: '', history: [] },
+    { id: 27, periodId: 3, careerId: 6, criteriaId: 13, indicatorId: 29, elementId: 28, desc: 'Plan de estudios Civil actualizado 2025 - infraestructura vial', files: ['plan_estudios_IC_2025.pdf'], uploadDate: '2025-11-08', responsible: 'Ing. Pedro Ram\u00edrez', status: 'complete', obs: '', history: [{a:'Creaci\u00f3n',d:'2025-11-08',u:'Pedro Ram\u00edrez'}] },
+    { id: 28, periodId: 3, careerId: 6, criteriaId: 13, indicatorId: 30, elementId: 29, desc: 'Perfil de egreso Civil - dise\u00f1o estructural y geotecnia', files: ['perfil_egreso_IC.pdf'], uploadDate: '2025-11-25', responsible: 'Ing. Pedro Ram\u00edrez', status: 'complete', obs: '', history: [{a:'Creaci\u00f3n',d:'2025-11-25',u:'Pedro Ram\u00edrez'}] },
+    { id: 29, periodId: 3, careerId: 6, criteriaId: 13, indicatorId: 31, elementId: 30, desc: 'Malla curricular Civil con \u00e9nfasis en BIM', files: ['malla_curricular_IC_2025.pdf'], uploadDate: '2025-12-01', responsible: 'Ing. Pedro Ram\u00edrez', status: 'complete', obs: '', history: [{a:'Creaci\u00f3n',d:'2025-12-01',u:'Pedro Ram\u00edrez'}] },
+    { id: 30, periodId: 3, careerId: 6, criteriaId: 14, indicatorId: 32, elementId: 31, desc: 'Equipos de laboratorio de suelos - penetraci\u00f3n est\u00e1ndar y din\u00e1mica', files: ['equipos_lab_suelos.xlsx'], uploadDate: '2025-12-12', responsible: 'Ing. Pedro Ram\u00edrez', status: 'complete', obs: '', history: [{a:'Creaci\u00f3n',d:'2025-12-12',u:'Pedro Ram\u00edrez'}] },
+    { id: 31, periodId: 3, careerId: 6, criteriaId: 14, indicatorId: 33, elementId: 32, desc: 'Certificados de calibraci\u00f3n de laboratorio de materiales 2025', files: [], uploadDate: '', responsible: 'Ing. Pedro Ram\u00edrez', status: 'pending', obs: 'Esperando certificados del proveedor', history: [] },
+    { id: 32, periodId: 3, careerId: 7, criteriaId: 15, indicatorId: 34, elementId: 33, desc: 'Plan de estudios Electricidad - energ\u00edas renovables y redes inteligentes', files: ['plan_estudios_EL_2025.pdf'], uploadDate: '2025-11-05', responsible: 'Ing. Pedro Ram\u00edrez', status: 'complete', obs: '', history: [{a:'Creaci\u00f3n',d:'2025-11-05',u:'Pedro Ram\u00edrez'}] },
+    { id: 33, periodId: 3, careerId: 7, criteriaId: 15, indicatorId: 35, elementId: 34, desc: 'Perfil de egreso Electricidad - distribuci\u00f3n y transmisi\u00f3n', files: ['perfil_egreso_EL.pdf'], uploadDate: '2025-11-28', responsible: 'Ing. Pedro Ram\u00edrez', status: 'complete', obs: '', history: [{a:'Creaci\u00f3n',d:'2025-11-28',u:'Pedro Ram\u00edrez'}] },
+    { id: 34, periodId: 3, careerId: 7, criteriaId: 15, indicatorId: 36, elementId: 35, desc: 'Malla curricular Electricidad 8640 horas con laboratorios', files: ['malla_curricular_EL_2025.pdf'], uploadDate: '2025-12-05', responsible: 'Ing. Pedro Ram\u00edrez', status: 'review', obs: 'Revisar inclusi\u00f3n de redes inteligentes', history: [{a:'Creaci\u00f3n',d:'2025-12-05',u:'Pedro Ram\u00edrez'}] },
+    { id: 35, periodId: 3, careerId: 7, criteriaId: 16, indicatorId: 37, elementId: 36, desc: 'Diagramas unifilares de subestaciones el\u00e9ctricas del laboratorio', files: ['diagramas_subestaciones.pdf'], uploadDate: '2025-12-18', responsible: 'Ing. Pedro Ram\u00edrez', status: 'complete', obs: '', history: [{a:'Creaci\u00f3n',d:'2025-12-18',u:'Pedro Ram\u00edrez'}] },
+    { id: 36, periodId: 3, careerId: 7, criteriaId: 16, indicatorId: 38, elementId: 37, desc: 'Manual de seguridad el\u00e9ctrica para laboratorios de alta tensi\u00f3n', files: [], uploadDate: '', responsible: 'Ing. Pedro Ram\u00edrez', status: 'pending', obs: 'En elaboraci\u00f3n', history: [] },
+    { id: 37, periodId: 4, careerId: 1, criteriaId: 1, indicatorId: 1, elementId: 1, desc: 'Plan de estudios TI 2026-1 con ajustes curriculares', files: ['plan_estudios_TI_2026_v2.pdf'], uploadDate: '2026-02-10', responsible: 'Ing. Carlos L\u00f3pez', status: 'complete', obs: '', history: [{a:'Creaci\u00f3n',d:'2026-02-10',u:'Carlos L\u00f3pez'}] },
+    { id: 38, periodId: 4, careerId: 1, criteriaId: 1, indicatorId: 3, elementId: 4, desc: 'Malla curricular 2026-1 con electivas en ciberseguridad', files: ['malla_TI_2026_v2.pdf'], uploadDate: '2026-02-15', responsible: 'PhD. Mar\u00eda Garc\u00eda', status: 'complete', obs: '', history: [{a:'Creaci\u00f3n',d:'2026-02-15',u:'Mar\u00eda Garc\u00eda'}] },
+    { id: 39, periodId: 4, careerId: 2, criteriaId: 4, indicatorId: 8, elementId: 9, desc: 'Plan de estudios Software 2026-1 con \u00e9nfasis en DevOps', files: ['plan_estudios_SW_2026.pdf'], uploadDate: '2026-02-12', responsible: 'Ing. Carlos L\u00f3pez', status: 'complete', obs: '', history: [{a:'Creaci\u00f3n',d:'2026-02-12',u:'Carlos L\u00f3pez'}] },
+    { id: 40, periodId: 4, careerId: 3, criteriaId: 7, indicatorId: 15, elementId: 14, desc: 'Plan de estudios Alimentos 2026-1 con normativa ARCSA', files: ['plan_estudios_AL_2026.pdf'], uploadDate: '2026-02-08', responsible: 'Ing. Juan Mart\u00ednez', status: 'complete', obs: '', history: [{a:'Creaci\u00f3n',d:'2026-02-08',u:'Juan Mart\u00ednez'}] },
+    { id: 41, periodId: 4, careerId: 5, criteriaId: 11, indicatorId: 24, elementId: 23, desc: 'Plan de estudios Arquitectura 2026-1 nuevas normativas', files: ['plan_estudios_AR_2026.pdf'], uploadDate: '2026-02-05', responsible: 'Arq. Laura S\u00e1nchez', status: 'complete', obs: '', history: [{a:'Creaci\u00f3n',d:'2026-02-05',u:'Laura S\u00e1nchez'}] },
+  ],
+  notifications: [
+    { id: 1, message: 'Fecha l\u00edmite de carga: 15 de agosto de 2026', type: 'warning', date: '2026-05-28', read: false },
+    { id: 2, message: 'Tecnolog\u00eda de la Informaci\u00f3n tiene 2 evidencias pendientes del per\u00edodo 2025-2', type: 'info', date: '2026-05-27', read: false },
+    { id: 3, message: 'Arquitectura: inventario de talleres pendiente de carga', type: 'danger', date: '2026-05-25', read: false },
+    { id: 4, message: 'Per\u00edodo 2026-1 activado - Revisar fechas l\u00edmite', type: 'success', date: '2026-05-01', read: true },
+    { id: 5, message: 'Alimentos: protocolos de bioseguridad sin cargar', type: 'warning', date: '2026-05-20', read: false },
+    { id: 6, message: 'Civil: certificados de calibraci\u00f3n de laboratorio pendientes', type: 'info', date: '2026-05-18', read: false },
+    { id: 7, message: 'Electricidad: manual de seguridad el\u00e9ctrica en elaboraci\u00f3n', type: 'warning', date: '2026-05-15', read: false },
+  ],
+  activityLog: [
+    { id: 1, a: 'Inicio de sesi\u00f3n', u: 'Dr. Fernando Mena', d: '2026-05-28 08:30', x: 'Acceso como administrador' },
+    { id: 2, a: 'Carga de evidencia', u: 'Carlos L\u00f3pez', d: '2026-05-27 14:30', x: 'Subi\u00f3 plan_estudios_TI_2026_v2.pdf' },
+    { id: 3, a: 'Revisi\u00f3n de evidencia', u: 'Dr. Fernando Mena', d: '2026-05-27 10:15', x: 'Aprob\u00f3 Malla Curricular TI' },
+    { id: 4, a: 'Carga de evidencia', u: 'Laura S\u00e1nchez', d: '2026-05-26 16:00', x: 'Subi\u00f3 plan_estudios_AR_2026.pdf' },
+    { id: 5, a: 'Creaci\u00f3n de usuario', u: 'Dr. Fernando Mena', d: '2026-05-25 09:00', x: 'Registr\u00f3 a Ing. Ana Torres' },
+    { id: 6, a: 'Carga de evidencia', u: 'Juan Mart\u00ednez', d: '2026-05-24 11:20', x: 'Subi\u00f3 plan_estudios_AL_2026.pdf' },
+    { id: 7, a: 'Modificaci\u00f3n fecha l\u00edmite', u: 'Dr. Fernando Mena', d: '2026-05-23 08:00', x: 'Extendi\u00f3 fecha al 15 de agosto' },
+    { id: 8, a: 'Carga de evidencia', u: 'Pedro Ram\u00edrez', d: '2026-05-22 15:45', x: 'Subi\u00f3 diagramas_subestaciones.pdf' },
+    { id: 9, a: 'Inicio de sesi\u00f3n', u: 'Mar\u00eda Garc\u00eda', d: '2026-05-22 08:10', x: 'Acceso como responsable' },
+    { id: 10, a: 'Carga de evidencia', u: 'Carlos L\u00f3pez', d: '2026-05-21 13:00', x: 'Subi\u00f3 convenios_SW_2025.pdf' },
+  ],
+}; }
+function getData() { var raw = localStorage.getItem(APP_KEY); if (!raw) { var seed = getSeedData(); localStorage.setItem(APP_KEY, JSON.stringify(seed)); return seed; } return JSON.parse(raw); }
+function saveData(data) { localStorage.setItem(APP_KEY, JSON.stringify(data)); }
+function genId(arr) { return arr.length ? Math.max.apply(null, arr.map(function(x) { return x.id; })) + 1 : 1; }
+
+var currentUser = null;
+var currentRoute = 'dashboard';
+
+function getSession() { var s = localStorage.getItem('sge_session'); if (s) { currentUser = JSON.parse(s); return currentUser; } return null; }
+function setSession(u) { currentUser = u; localStorage.setItem('sge_session', JSON.stringify(u)); }
+
+function handleLogin(e) {
+  e.preventDefault();
+  var user = document.getElementById('loginUser').value.trim();
+  var pass = document.getElementById('loginPass').value;
+  var data = getData();
+  var found = null;
+  for (var i = 0; i < data.users.length; i++) { if (data.users[i].username === user && data.users[i].password === pass) { found = data.users[i]; break; } }
+  if (found) {
+    document.getElementById('loginError').style.display = 'none';
+    setSession(found);
+    var log = { id: genId(data.activityLog), a: 'Inicio de sesi\u00f3n', u: found.name, d: new Date().toLocaleString('es-EC'), x: 'Acceso como ' + (found.role === 'admin' ? 'administrador' : 'responsable') };
+    data.activityLog.unshift(log);
+    saveData(data);
+    showApp();
+    return false;
+  }
+  document.getElementById('loginError').style.display = 'block';
+  return false;
+}
+
+function handleLogout() {
+  localStorage.removeItem('sge_session');
+  currentUser = null;
+  document.getElementById('app').style.display = 'none';
+  document.getElementById('loginScreen').style.display = 'flex';
+  document.getElementById('loginUser').value = '';
+  document.getElementById('loginPass').value = '';
+}
+
+var views = {};
+function navigate(route) { currentRoute = route; if (views[route]) views[route](); }
+
+function buildSidebar() {
+  var nav = document.getElementById('sidebarNav');
+  var user = currentUser;
+  var isAdmin = user && user.role === 'admin';
+  var items = [];
+  items.push({ label: 'Dashboard', icon: 'fa-chart-pie', route: 'dashboard', show: true });
+  if (isAdmin) {
+    items.push({ label: 'Gesti\u00f3n de Evidencias', icon: 'fa-file-upload', route: 'evidences' });
+    items.push({ divider: true });
+    items.push({ section: true, label: 'Administraci\u00f3n' });
+    items.push({ label: 'Carreras', icon: 'fa-graduation-cap', route: 'careers' });
+    items.push({ label: 'Criterios e Indicadores', icon: 'fa-list-check', route: 'criteria' });
+    items.push({ label: 'Per\u00edodos Acad\u00e9micos', icon: 'fa-calendar-alt', route: 'periods' });
+    items.push({ label: 'Usuarios', icon: 'fa-users-cog', route: 'users' });
+    items.push({ divider: true });
+    items.push({ section: true, label: 'Reportes' });
+    items.push({ label: 'Reportes Globales', icon: 'fa-file-pdf', route: 'reports' });
+  } else {
+    items.push({ label: 'Mis Evidencias', icon: 'fa-file-upload', route: 'evidences' });
+    items.push({ divider: true });
+    items.push({ section: true, label: 'Reportes' });
+    items.push({ label: 'Mis Reportes', icon: 'fa-file-pdf', route: 'reports' });
+  }
+  var html = '';
+  for (var i = 0; i < items.length; i++) {
+    var item = items[i];
+    if (item.section) { html += '<div class="nav-section">' + item.label + '</div>'; }
+    else if (item.divider) { html += '<div style="border-top:1px solid rgba(255,255,255,0.05);margin:6px 20px;"></div>'; }
+    else {
+      var active = currentRoute === item.route ? 'active' : '';
+      html += '<a class="nav-item ' + active + '" onclick="navigate(\'' + item.route + '\')"><i class="fas ' + item.icon + '"></i>' + item.label + '</a>';
+    }
+  }
+  nav.innerHTML = html;
+}
+
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('open');
+  document.getElementById('sidebarOverlay').classList.toggle('show');
+}
+views.dashboard = function() {
+  if (currentUser.role === 'admin') renderAdminDashboard();
+  else renderResponsableDashboard();
+};
+
+function renderAdminDashboard() {
+  setPageTitle('Dashboard de Administraci\u00f3n');
+  var data = getData();
+  var totalCareers = data.careers.length;
+  var totalUsers = data.users.length;
+  var totalEvs = data.evidences.length;
+  var completeEvs = 0, pendingEvs = 0;
+  for (var i = 0; i < totalEvs; i++) { if (data.evidences[i].status === 'complete') completeEvs++; else pendingEvs++; }
+  var pct = totalEvs ? Math.round(completeEvs / totalEvs * 100) : 0;
+  var activePeriod = null;
+  for (var i = 0; i < data.periods.length; i++) { if (data.periods[i].isActive) { activePeriod = data.periods[i]; break; } }
+  var dlHtml = '';
+  if (activePeriod) {
+    var deadline = new Date(activePeriod.deadline + 'T23:59:59');
+    var now = new Date();
+    var diff = deadline - now;
+    if (diff > 0) {
+      var days = Math.floor(diff / (86400000));
+      var hrs = Math.floor((diff % 86400000) / 3600000);
+      var mins = Math.floor((diff % 3600000) / 60000);
+      dlHtml = '<div class="countdown-box mb-3"><div class="label">Tiempo restante - ' + activePeriod.name + '</div><div class="time">' + days + 'd ' + hrs.toString().padStart(2,'0') + 'h ' + mins.toString().padStart(2,'0') + 'm</div><div class="label mt-1">Fecha l\u00edmite: ' + activePeriod.deadline + ' <button class="btn btn-sm btn-outline-light ms-2" onclick="navigate(\'periods\')"><i class="fas fa-cog"></i></button></div></div>';
+    }
+  }
+  var groupLabels = { 1: 'Grupo 1 - TI y Software', 2: 'Grupo 2 - Alimentos y Agropecuaria', 3: 'Grupo 3 - Arquitectura, Civil, Electricidad' };
+  var groupHtml = '';
+  for (var g = 1; g <= 3; g++) {
+    var careers = [];
+    for (var i = 0; i < data.careers.length; i++) { if (data.careers[i].group === g) careers.push(data.careers[i]); }
+    groupHtml += '<div class="mb-2"><small class="text-muted fw-bold">' + groupLabels[g] + '</small>';
+    for (var i = 0; i < careers.length; i++) {
+      var evs = []; for (var j = 0; j < data.evidences.length; j++) { if (data.evidences[j].careerId === careers[i].id) evs.push(data.evidences[j]); }
+      var comp = 0; for (var j = 0; j < evs.length; j++) { if (evs[j].status === 'complete') comp++; }
+      var pp = evs.length ? Math.round(comp/evs.length*100) : 0;
+      var cls = pp >= 80 ? 'bg-success' : pp >= 50 ? 'bg-warning' : 'bg-danger';
+      groupHtml += '<div class="d-flex justify-content-between align-items-center mb-1"><span style="font-size:0.85rem;">' + careers[i].name + '</span><span style="font-size:0.8rem;">' + comp + '/' + evs.length + ' (' + pp + '%)</span></div><div class="progress mb-2"><div class="progress-bar ' + cls + '" style="width:' + pp + '%"></div></div>';
+    }
+    groupHtml += '</div>';
+  }
+
+  var notifHtml = '';
+  var unread = 0;
+  for (var i = 0; i < data.notifications.length; i++) { if (!data.notifications[i].read && unread < 6) { unread++; notifHtml += '<div class="alert-bar ' + data.notifications[i].type + '"><i class="fas fa-' + (data.notifications[i].type==='warning'?'exclamation-circle':data.notifications[i].type==='danger'?'times-circle':'info-circle') + '"></i>' + data.notifications[i].message + '</div>'; } }
+  if (!notifHtml) notifHtml = '<div class="text-muted text-center py-3">No hay alertas activas</div>';
+
+  var actHtml = '';
+  for (var i = 0; i < Math.min(10, data.activityLog.length); i++) {
+    actHtml += '<tr><td style="font-size:0.85rem;">' + data.activityLog[i].a + '</td><td style="font-size:0.85rem;">' + data.activityLog[i].u + '</td><td style="font-size:0.8rem;white-space:nowrap;">' + data.activityLog[i].d + '</td></tr>';
+  }
+
+  var periodRows = '';
+  for (var i = 0; i < data.periods.length; i++) {
+    var p = data.periods[i];
+    var evs = []; for (var j = 0; j < data.evidences.length; j++) { if (data.evidences[j].periodId === p.id) evs.push(data.evidences[j]); }
+    var comp = 0; for (var j = 0; j < evs.length; j++) { if (evs[j].status === 'complete') comp++; }
+    periodRows += '<tr><td><strong>' + p.name + '</strong></td><td>' + p.startDate + '</td><td>' + p.endDate + '</td><td>' + p.deadline + '</td><td>' + (p.isActive ? '<span class="badge bg-success">Activo</span>' : '<span class="badge bg-secondary">Inactivo</span>') + '</td><td>' + comp + '/' + evs.length + '</td></tr>';
+  }
+
+  document.getElementById('mainContent').innerHTML = '<div class="fade-in"><div class="row g-3 mb-4"><div class="col-md-3 col-6"><div class="stat-card bg-primary"><i class="fas fa-university icon"></i><div class="number">' + totalCareers + '</div><div class="label">Carreras Activas</div></div></div><div class="col-md-3 col-6"><div class="stat-card bg-success"><i class="fas fa-check-circle icon"></i><div class="number">' + completeEvs + '</div><div class="label">Evidencias Completas</div></div></div><div class="col-md-3 col-6"><div class="stat-card bg-warning"><i class="fas fa-clock icon"></i><div class="number">' + pendingEvs + '</div><div class="label">Pendientes y Revisi\u00f3n</div></div></div><div class="col-md-3 col-6"><div class="stat-card bg-info"><i class="fas fa-users icon"></i><div class="number">' + totalUsers + '</div><div class="label">Usuarios Registrados</div></div></div></div><div class="row g-3 mb-4"><div class="col-lg-3">' + dlHtml + '</div><div class="col-lg-9"><div class="card"><div class="card-header"><i class="fas fa-chart-bar me-2"></i>Progreso Global - ' + (activePeriod ? activePeriod.name : 'Todos') + '</div><div class="card-body"><div class="mb-3"><div class="d-flex justify-content-between mb-1"><strong>Progreso General del Sistema</strong><span>' + completeEvs + '/' + totalEvs + ' (' + pct + '%)</span></div><div class="progress" style="height:12px;"><div class="progress-bar ' + (pct >= 80 ? 'bg-success' : pct >= 50 ? 'bg-warning' : 'bg-danger') + '" style="width:' + pct + '%"></div></div></div>' + groupHtml + '</div></div></div></div><div class="row g-3 mb-4"><div class="col-lg-6"><div class="card"><div class="card-header"><i class="fas fa-exclamation-triangle me-2"></i>Alertas del Sistema</div><div class="card-body">' + notifHtml + '</div></div></div><div class="col-lg-6"><div class="card"><div class="card-header"><i class="fas fa-history me-2"></i>Actividad Reciente</div><div class="card-body p-0"><div style="max-height:320px;overflow-y:auto;"><table class="table table-hover mb-0"><thead><tr><th>Acci\u00f3n</th><th>Usuario</th><th>Fecha</th></tr></thead><tbody>' + actHtml + '</tbody></table></div></div></div></div></div><div class="card"><div class="card-header"><i class="fas fa-tasks me-2"></i>Resumen de Per\u00edodos</div><div class="card-body p-0"><div class="table-responsive"><table class="table table-hover mb-0"><thead><tr><th>Per\u00edodo</th><th>Inicio</th><th>Fin</th><th>Fecha L\u00edmite</th><th>Estado</th><th>Evidencias</th></tr></thead><tbody>' + periodRows + '</tbody></table></div></div></div></div>';
+}
+function renderResponsableDashboard() {
+  setPageTitle('Mi Dashboard');
+  var data = getData();
+  var user = currentUser;
+  var myCareers = [];
+  for (var i = 0; i < data.careers.length; i++) {
+    if (user.careers && user.careers.length) { for (var j = 0; j < user.careers.length; j++) { if (data.careers[i].name === user.careers[j]) { myCareers.push(data.careers[i]); break; } } }
+    else if (user.group && data.careers[i].group === user.group) myCareers.push(data.careers[i]);
+  }
+  var myIds = []; for (var i = 0; i < myCareers.length; i++) myIds.push(myCareers[i].id);
+  var myEvs = []; for (var i = 0; i < data.evidences.length; i++) { for (var j = 0; j < myIds.length; j++) { if (data.evidences[i].careerId === myIds[j]) { myEvs.push(data.evidences[i]); break; } } }
+  var myC = 0, myP = 0, myR = 0;
+  for (var i = 0; i < myEvs.length; i++) { if (myEvs[i].status === 'complete') myC++; else if (myEvs[i].status === 'pending') myP++; else if (myEvs[i].status === 'review') myR++; }
+  var myTotal = myEvs.length;
+  var pct = myTotal ? Math.round(myC / myTotal * 100) : 0;
+  var activePeriod = null;
+  for (var i = 0; i < data.periods.length; i++) { if (data.periods[i].isActive) { activePeriod = data.periods[i]; break; } }
+  var dlHtml = '';
+  if (activePeriod) {
+    var deadline = new Date(activePeriod.deadline + 'T23:59:59');
+    var now = new Date();
+    var diff = deadline - now;
+    if (diff > 0) {
+      var days = Math.floor(diff / (86400000));
+      var hrs = Math.floor((diff % 86400000) / 3600000);
+      var mins = Math.floor((diff % 3600000) / 60000);
+      dlHtml = '<div class="countdown-box"><i class="fas fa-hourglass-half mb-1 d-block" style="font-size:1.5rem;"></i><div class="label">Tiempo restante para subir evidencias</div><div class="time">' + days + 'd ' + hrs.toString().padStart(2,'0') + 'h ' + mins.toString().padStart(2,'0') + 'm</div><div class="label mt-1">Per\u00edodo ' + activePeriod.name + ' \u00b7 Vence: ' + activePeriod.deadline + '</div></div>';
+    } else {
+      dlHtml = '<div class="alert-bar danger"><i class="fas fa-exclamation-triangle"></i>Per\u00edodo de carga cerrado. Contacte al administrador si necesita ampliaci\u00f3n.</div>';
+    }
+  }
+  var pendingTasks = '';
+  var taskCount = 0;
+  for (var i = 0; i < myEvs.length && taskCount < 8; i++) {
+    if (myEvs[i].status !== 'complete') {
+      taskCount++;
+      var career = null; for (var j = 0; j < data.careers.length; j++) { if (data.careers[j].id === myEvs[i].careerId) { career = data.careers[j]; break; } }
+      var crit = null; for (var j = 0; j < data.criteria.length; j++) { if (data.criteria[j].id === myEvs[i].criteriaId) { crit = data.criteria[j]; break; } }
+      var elem = null; for (var j = 0; j < data.elements.length; j++) { if (data.elements[j].id === myEvs[i].elementId) { elem = data.elements[j]; break; } }
+      var stCls = myEvs[i].status === 'pending' ? 'badge-pending Pendiente' : 'badge-review En Revisi\u00f3n';
+      pendingTasks += '<div class="task-item"><i class="fas fa-file ' + (myEvs[i].status === 'pending' ? 'text-warning' : 'text-info') + '"></i><div class="task-info"><div class="task-title">' + (elem ? elem.name : 'Evidencia') + ' - ' + (career ? career.name : '') + '</div><div class="task-meta">' + (crit ? crit.name : '') + ' \u00b7 <span class="badge-status ' + stCls + '"></span></div></div><button class="btn btn-sm btn-outline-primary" onclick="navigate(\'evidences\')"><i class="fas fa-arrow-right"></i></button></div>';
+    }
+  }
+  if (!pendingTasks) pendingTasks = '<div class="text-center text-muted py-3"><i class="fas fa-check-circle text-success" style="font-size:2rem;"></i><p class="mt-2">No tienes tareas pendientes</p></div>';
+
+  var myNotifs = '';
+  for (var i = 0; i < data.notifications.length && myNotifs.split('<div class="alert-bar').length < 6; i++) {
+    var n = data.notifications[i];
+    if (!n.read) {
+      var isRelevant = false;
+      for (var j = 0; j < myCareers.length; j++) { if (n.message.toLowerCase().indexOf(myCareers[j].name.toLowerCase()) >= 0) { isRelevant = true; break; } }
+      if (isRelevant || n.message.indexOf('general') >= 0) {
+        myNotifs += '<div class="alert-bar ' + n.type + '"><i class="fas fa-' + (n.type==='warning'?'exclamation-circle':n.type==='danger'?'times-circle':'info-circle') + '"></i>' + n.message + '</div>';
+      }
+    }
+  }
+  if (!myNotifs) myNotifs = '<div class="text-muted text-center py-3">No hay notificaciones nuevas</div>';
+
+  var careerProg = '';
+  for (var i = 0; i < myCareers.length; i++) {
+    var evs = []; for (var j = 0; j < data.evidences.length; j++) { if (data.evidences[j].careerId === myCareers[i].id) evs.push(data.evidences[j]); }
+    var comp = 0; for (var j = 0; j < evs.length; j++) { if (evs[j].status === 'complete') comp++; }
+    var pp = evs.length ? Math.round(comp/evs.length*100) : 0;
+    var cls = pp >= 80 ? 'bg-success' : pp >= 50 ? 'bg-warning' : 'bg-danger';
+    careerProg += '<div class="mb-2"><div class="d-flex justify-content-between" style="font-size:0.85rem;"><span><i class="fas fa-graduation-cap me-1"></i>' + myCareers[i].name + '</span><span>' + comp + '/' + evs.length + ' (' + pp + '%)</span></div><div class="progress"><div class="progress-bar ' + cls + '" style="width:' + pp + '%"></div></div></div>';
+  }
+
+  var myUploads = [];
+  for (var i = 0; i < myEvs.length; i++) { if (myEvs[i].uploadDate) myUploads.push(myEvs[i]); }
+  myUploads.sort(function(a,b) { return b.uploadDate.localeCompare(a.uploadDate); });
+  var uploadRows = '';
+  for (var i = 0; i < Math.min(5, myUploads.length); i++) {
+    var e = myUploads[i];
+    var career = null; for (var j = 0; j < data.careers.length; j++) { if (data.careers[j].id === e.careerId) { career = data.careers[j]; break; } }
+    var crit = null; for (var j = 0; j < data.criteria.length; j++) { if (data.criteria[j].id === e.criteriaId) { crit = data.criteria[j]; break; } }
+    var stMap = { complete: '<span class="badge-status badge-complete">Completo</span>', pending: '<span class="badge-status badge-pending">Pendiente</span>', review: '<span class="badge-status badge-review">En Revisi\u00f3n</span>' };
+    uploadRows += '<tr><td style="font-size:0.85rem;">' + (career ? career.name : '-') + '</td><td style="font-size:0.85rem;">' + (crit ? crit.name : '-') + '</td><td style="font-size:0.85rem;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="' + e.desc + '">' + (e.desc||'-') + '</td><td>' + (e.files.length ? e.files.map(function(f){ return '<span class="badge bg-light text-dark me-1">' + f.split('.').pop() + '</span>'; }).join('') : '-') + '</td><td style="font-size:0.8rem;">' + (e.uploadDate||'-') + '</td><td>' + (stMap[e.status]||'-') + '</td></tr>';
+  }
+  if (!uploadRows) uploadRows = '<tr><td colspan="6" class="text-center text-muted py-3">A\u00fan no has subido evidencias</td></tr>';
+
+  document.getElementById('mainContent').innerHTML = '<div class="fade-in"><div class="row g-3 mb-4"><div class="col-lg-8"><div class="row g-3"><div class="col-md-4 col-6"><div class="stat-card bg-success"><i class="fas fa-check-circle icon"></i><div class="number">' + myC + '</div><div class="label">Completas</div></div></div><div class="col-md-4 col-6"><div class="stat-card bg-warning"><i class="fas fa-clock icon"></i><div class="number">' + myP + '</div><div class="label">Pendientes</div></div></div><div class="col-md-4 col-6"><div class="stat-card bg-info"><i class="fas fa-search icon"></i><div class="number">' + myR + '</div><div class="label">En Revisi\u00f3n</div></div></div><div class="col-12 mt-3"><div class="card"><div class="card-header"><i class="fas fa-chart-line me-2"></i>Mi Progreso General</div><div class="card-body"><div class="d-flex justify-content-between mb-1"><strong>Avance: ' + pct + '%</strong><span>' + myC + '/' + myTotal + ' evidencias</span></div><div class="progress" style="height:14px;"><div class="progress-bar ' + (pct >= 80 ? 'bg-success' : pct >= 50 ? 'bg-warning' : 'bg-danger') + '" style="width:' + pct + '%">' + pct + '%</div></div></div></div></div></div></div><div class="col-lg-4">' + dlHtml + '</div></div><div class="row g-3 mb-4"><div class="col-lg-6"><div class="card"><div class="card-header"><i class="fas fa-tasks me-2"></i>Mis Tareas Pendientes <span class="badge bg-warning ms-2">' + taskCount + '</span></div><div class="card-body">' + pendingTasks + '</div></div></div><div class="col-lg-6"><div class="card"><div class="card-header"><i class="fas fa-bell me-2"></i>Notificaciones y Alertas</div><div class="card-body">' + myNotifs + '<hr><h6 style="font-size:0.85rem;color:var(--primary);">Progreso por Carrera</h6>' + careerProg + '</div></div></div></div><div class="card"><div class="card-header"><i class="fas fa-history me-2"></i>Mis \u00daltimas Cargas</div><div class="card-body p-0"><div class="table-responsive"><table class="table table-hover mb-0"><thead><tr><th>Carrera</th><th>Criterio</th><th>Descripci\u00f3n</th><th>Archivos</th><th>Fecha</th><th>Estado</th></tr></thead><tbody>' + uploadRows + '</tbody></table></div></div></div><div class="mt-3 text-center"><button class="btn btn-primary" onclick="navigate(\'evidences\')"><i class="fas fa-plus me-1"></i>Subir Nueva Evidencia</button><button class="btn btn-outline-primary ms-2" onclick="navigate(\'reports\')"><i class="fas fa-file-pdf me-1"></i>Ver Reportes</button></div></div>';
+}
+views.careers = function() {
+  if (currentUser.role !== 'admin') { navigate('dashboard'); return; }
+  setPageTitle('Gesti\u00f3n de Carreras');
+  var data = getData();
+  var gl = { 1: 'Grupo 1 (TI, Software)', 2: 'Grupo 2 (Alimentos, Agropecuaria)', 3: 'Grupo 3 (Arquitectura, Civil, Electricidad)' };
+  renderCrud('careers', 'Carreras', data.careers, [{key:'code',label:'C\u00f3digo'},{key:'name',label:'Nombre'},{key:'group',label:'Grupo',render:function(v){return gl[v]||v;}}],
+    [{key:'name',label:'Nombre de la Carrera',type:'text',required:true},{key:'code',label:'C\u00f3digo',type:'text',required:true},{key:'group',label:'Grupo',type:'select',options:[{value:1,label:'Grupo 1 - Tecnolog\u00eda y Software'},{value:2,label:'Grupo 2 - Alimentos y Agropecuaria'},{value:3,label:'Grupo 3 - Arquitectura, Civil y Electricidad'}],required:true}],'careers');
+};
+
+views.criteria = function() {
+  if (currentUser.role !== 'admin') { navigate('dashboard'); return; }
+  setPageTitle('Criterios e Indicadores');
+  var data = getData();
+  document.getElementById('mainContent').innerHTML = '<div class="fade-in"><div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2"><div class="d-flex gap-2"><select class="form-select form-select-sm" id="filterCareerCriteria" style="width:auto;" onchange="renderCriteriaTree()"><option value="">Todas las carreras</option>' + data.careers.map(function(c){return '<option value="'+c.id+'">'+c.name+'</option>';}).join('') + '</select></div><div><button class="btn btn-primary btn-sm me-1" onclick="showAddCriteria()"><i class="fas fa-plus me-1"></i>Nuevo Criterio</button><button class="btn btn-outline-primary btn-sm" onclick="showAddIndicatorBulk()"><i class="fas fa-plus me-1"></i>Nuevo Indicador</button></div></div><div class="card"><div class="card-body" id="criteriaTreeContainer"><div class="text-center text-muted py-5">Cargando...</div></div></div></div>';
+  renderCriteriaTree();
+};
+
+function renderCriteriaTree() {
+  var data = getData();
+  var filterEl = document.getElementById('filterCareerCriteria');
+  var filterCareer = filterEl ? filterEl.value : '';
+  var careers = data.careers;
+  if (filterCareer) { var f = parseInt(filterCareer); careers = careers.filter(function(c){return c.id===f;}); }
+  var container = document.getElementById('criteriaTreeContainer');
+  if (!container) return;
+  var html = '';
+  for (var ci = 0; ci < careers.length; ci++) {
+    var c = careers[ci];
+    html += '<div class="mb-3 border rounded p-3"><h6 style="color:var(--primary);font-weight:700;"><i class="fas fa-graduation-cap me-2"></i>' + c.name + '</h6>';
+    var crits = data.criteria.filter(function(cr){return cr.careerId===c.id;});
+    if (crits.length) {
+      for (var cri = 0; cri < crits.length; cri++) {
+        var cr = crits[cri];
+        var inds = data.indicators.filter(function(ind){return ind.criteriaId===cr.id;});
+        html += '<div class="ms-3 mt-2 p-2 bg-light rounded"><div class="d-flex justify-content-between align-items-center"><strong style="font-size:0.85rem;"><span class="badge bg-primary me-2">' + cr.code + '</span>' + cr.name + '</strong><div><button class="btn btn-outline-primary btn-sm" onclick="showAddIndicator(' + cr.id + ')"><i class="fas fa-plus"></i></button><button class="btn btn-outline-secondary btn-sm" onclick="showEditCriteria(' + cr.id + ')"><i class="fas fa-edit"></i></button><button class="btn btn-outline-danger btn-sm" onclick="deleteCriteria(' + cr.id + ')"><i class="fas fa-trash"></i></button></div></div>';
+        if (inds.length) {
+          html += '<div class="ms-3 mt-1">';
+          for (var ii = 0; ii < inds.length; ii++) {
+            html += '<div class="d-flex justify-content-between align-items-center py-1"><span style="font-size:0.85rem;"><span class="badge bg-secondary me-2">' + inds[ii].code + '</span>' + inds[ii].name + '</span><div><button class="btn btn-outline-secondary btn-sm" onclick="showEditIndicator(' + inds[ii].id + ')"><i class="fas fa-edit"></i></button><button class="btn btn-outline-danger btn-sm" onclick="deleteIndicator(' + inds[ii].id + ')"><i class="fas fa-trash"></i></button></div></div>';
+          }
+          html += '</div>';
+        } else { html += '<div class="text-muted ms-3 mt-1" style="font-size:0.8rem;">Sin indicadores definidos</div>'; }
+        html += '</div>';
+      }
+    } else { html += '<div class="text-muted ms-3" style="font-size:0.85rem;">Sin criterios definidos</div>'; }
+    html += '</div>';
+  }
+  container.innerHTML = html;
+}
+
+function showAddCriteria() {
+  var data = getData();
+  openModal('Nuevo Criterio', '<div class="mb-3"><label class="form-label">Carrera</label><select class="form-select" id="formCriteriaCareer">' + data.careers.map(function(c){return '<option value="'+c.id+'">'+c.name+'</option>';}).join('') + '</select></div><div class="mb-3"><label class="form-label">C\u00f3digo del Criterio</label><input type="text" class="form-control" id="formCriteriaCode" placeholder="Ej: C1, C2..." required></div><div class="mb-3"><label class="form-label">Nombre del Criterio</label><input type="text" class="form-control" id="formCriteriaName" placeholder="Ej: Plan Curricular" required></div>', '<button class="btn btn-primary" onclick="saveCriteria()">Guardar Criterio</button>');
+}
+
+function saveCriteria() {
+  var data = getData();
+  var careerId = parseInt(document.getElementById('formCriteriaCareer').value);
+  var code = document.getElementById('formCriteriaCode').value.trim();
+  var name = document.getElementById('formCriteriaName').value.trim();
+  if (!code || !name) return;
+  data.criteria.push({ id: genId(data.criteria), name: name, code: code, careerId: careerId });
+  saveData(data);
+  closeModal();
+  renderCriteriaTree();
+}
+
+function showEditCriteria(id) {
+  var data = getData();
+  var cr = null; for (var i = 0; i < data.criteria.length; i++) { if (data.criteria[i].id === id) { cr = data.criteria[i]; break; } }
+  if (!cr) return;
+  openModal('Editar Criterio', '<div class="mb-3"><label class="form-label">Carrera</label><select class="form-select" id="formCriteriaCareer">' + data.careers.map(function(c){return '<option value="'+c.id+'" '+(c.id===cr.careerId?'selected':'')+'>'+c.name+'</option>';}).join('') + '</select></div><div class="mb-3"><label class="form-label">C\u00f3digo</label><input type="text" class="form-control" id="formCriteriaCode" value="' + cr.code + '"></div><div class="mb-3"><label class="form-label">Nombre</label><input type="text" class="form-control" id="formCriteriaName" value="' + cr.name + '"></div>', '<button class="btn btn-primary" onclick="updateCriteria(' + id + ')">Actualizar</button>');
+}
+
+function updateCriteria(id) {
+  var data = getData();
+  var cr = null; for (var i = 0; i < data.criteria.length; i++) { if (data.criteria[i].id === id) { cr = data.criteria[i]; break; } }
+  if (!cr) return;
+  cr.careerId = parseInt(document.getElementById('formCriteriaCareer').value);
+  cr.code = document.getElementById('formCriteriaCode').value.trim();
+  cr.name = document.getElementById('formCriteriaName').value.trim();
+  saveData(data);
+  closeModal();
+  renderCriteriaTree();
+}
+
+function deleteCriteria(id) {
+  if (!confirm('\u00bfEliminar este criterio y todos sus indicadores?')) return;
+  var data = getData();
+  var inds = data.indicators.filter(function(i){return i.criteriaId===id;});
+  var indIds = inds.map(function(i){return i.id;});
+  data.criteria = data.criteria.filter(function(c){return c.id!==id;});
+  data.indicators = data.indicators.filter(function(i){return i.criteriaId!==id;});
+  data.elements = data.elements.filter(function(e){return indIds.indexOf(e.indicatorId)<0;});
+  saveData(data);
+  renderCriteriaTree();
+}
+
+function showAddIndicator(criteriaId) {
+  openModal('Nuevo Indicador', '<div class="mb-3"><label class="form-label">C\u00f3digo del Indicador</label><input type="text" class="form-control" id="formIndCode" placeholder="Ej: I1, I2..." required></div><div class="mb-3"><label class="form-label">Nombre del Indicador</label><input type="text" class="form-control" id="formIndName" placeholder="Ej: Pertinencia del Plan" required></div>', '<button class="btn btn-primary" onclick="saveIndicator(' + criteriaId + ')">Guardar Indicador</button>');
+}
+
+function showAddIndicatorBulk() {
+  var data = getData();
+  openModal('Nuevo Indicador', '<div class="mb-3"><label class="form-label">Criterio</label><select class="form-select" id="formIndCriteria">' + data.criteria.map(function(c){var cn=''; for(var i=0;i<data.careers.length;i++){if(data.careers[i].id===c.careerId){cn=data.careers[i].name;break;}} return '<option value="'+c.id+'">'+c.code+' - '+c.name+' ('+cn+')</option>';}).join('') + '</select></div><div class="mb-3"><label class="form-label">C\u00f3digo</label><input type="text" class="form-control" id="formIndCode" placeholder="Ej: I1"></div><div class="mb-3"><label class="form-label">Nombre</label><input type="text" class="form-control" id="formIndName" placeholder="Ej: Pertinencia"></div>', '<button class="btn btn-primary" onclick="saveIndicatorBulk()">Guardar</button>');
+}
+
+function saveIndicator(criteriaId) {
+  var data = getData();
+  var code = document.getElementById('formIndCode').value.trim();
+  var name = document.getElementById('formIndName').value.trim();
+  if (!code || !name) return;
+  data.indicators.push({ id: genId(data.indicators), name: name, code: code, criteriaId: criteriaId });
+  saveData(data);
+  closeModal();
+  renderCriteriaTree();
+}
+
+function saveIndicatorBulk() {
+  var data = getData();
+  var criteriaId = parseInt(document.getElementById('formIndCriteria').value);
+  var code = document.getElementById('formIndCode').value.trim();
+  var name = document.getElementById('formIndName').value.trim();
+  if (!code || !name) return;
+  data.indicators.push({ id: genId(data.indicators), name: name, code: code, criteriaId: criteriaId });
+  saveData(data);
+  closeModal();
+  renderCriteriaTree();
+}
+
+function showEditIndicator(id) {
+  var data = getData();
+  var ind = null; for (var i = 0; i < data.indicators.length; i++) { if (data.indicators[i].id === id) { ind = data.indicators[i]; break; } }
+  if (!ind) return;
+  openModal('Editar Indicador', '<div class="mb-3"><label class="form-label">C\u00f3digo</label><input type="text" class="form-control" id="formIndCode" value="' + ind.code + '"></div><div class="mb-3"><label class="form-label">Nombre</label><input type="text" class="form-control" id="formIndName" value="' + ind.name + '"></div>', '<button class="btn btn-primary" onclick="updateIndicator(' + id + ')">Actualizar</button>');
+}
+
+function updateIndicator(id) {
+  var data = getData();
+  var ind = null; for (var i = 0; i < data.indicators.length; i++) { if (data.indicators[i].id === id) { ind = data.indicators[i]; break; } }
+  if (!ind) return;
+  ind.code = document.getElementById('formIndCode').value.trim();
+  ind.name = document.getElementById('formIndName').value.trim();
+  saveData(data);
+  closeModal();
+  renderCriteriaTree();
+}
+
+function deleteIndicator(id) {
+  if (!confirm('\u00bfEliminar este indicador?')) return;
+  var data = getData();
+  data.indicators = data.indicators.filter(function(i){return i.id!==id;});
+  data.elements = data.elements.filter(function(e){return e.indicatorId!==id;});
+  saveData(data);
+  renderCriteriaTree();
+}
+views.periods = function() {
+  if (currentUser.role !== 'admin') { navigate('dashboard'); return; }
+  setPageTitle('Per\u00edodos Acad\u00e9micos');
+  var data = getData();
+  renderCrud('periods', 'Per\u00edodos Acad\u00e9micos', data.periods, [{key:'name',label:'Per\u00edodo'},{key:'startDate',label:'Inicio'},{key:'endDate',label:'Fin'},{key:'deadline',label:'Fecha L\u00edmite'},{key:'isActive',label:'Estado',render:function(v){return v?'<span class="badge bg-success">Activo</span>':'<span class="badge bg-secondary">Inactivo</span>';}}],
+    [{key:'name',label:'Nombre del Per\u00edodo',type:'text',required:true},{key:'startDate',label:'Fecha de Inicio',type:'date',required:true},{key:'endDate',label:'Fecha de Fin',type:'date',required:true},{key:'deadline',label:'Fecha L\u00edmite de Carga',type:'date',required:true},{key:'isActive',label:'Activo',type:'select',options:[{value:'true',label:'S\u00ed - Per\u00edodo activo'},{value:'false',label:'No - Per\u00edodo inactivo'}],required:true}],'periods');
+};
+
+views.users = function() {
+  if (currentUser.role !== 'admin') { navigate('dashboard'); return; }
+  setPageTitle('Gesti\u00f3n de Usuarios');
+  var data = getData();
+  var rl = { admin: 'Administrador', responsable: 'Responsable de Comisi\u00f3n' };
+  var gl = { 1: 'Grupo 1', 2: 'Grupo 2', 3: 'Grupo 3' };
+  renderCrud('users', 'Usuarios del Sistema', data.users, [{key:'username',label:'Usuario'},{key:'name',label:'Nombre Completo'},{key:'email',label:'Email'},{key:'role',label:'Rol',render:function(v){return rl[v]||v;}},{key:'group',label:'Grupo',render:function(v){return v?gl[v]||v:'<span class="text-muted">-</span>';}},{key:'careers',label:'Carreras',render:function(v){return v&&v.length?v.join(', '):'<span class="text-muted">-</span>';}}],
+    [{key:'username',label:'Usuario',type:'text',required:true},{key:'password',label:'Contrase\u00f1a',type:'text',required:true},{key:'name',label:'Nombre Completo',type:'text',required:true},{key:'email',label:'Correo Electr\u00f3nico',type:'email',required:true},{key:'role',label:'Rol',type:'select',options:[{value:'admin',label:'Administrador General'},{value:'responsable',label:'Responsable de Comisi\u00f3n'}],required:true},{key:'group',label:'Grupo de Carreras',type:'select',options:[{value:'',label:'Sin grupo'},{value:1,label:'Grupo 1 - TI y Software'},{value:2,label:'Grupo 2 - Alimentos y Agropecuaria'},{value:3,label:'Grupo 3 - Arquitectura, Civil y Electricidad'}],required:false}],'users');
+};
+
+views.evidences = function() {
+  var isAdmin = currentUser.role === 'admin';
+  setPageTitle(isAdmin ? 'Gesti\u00f3n de Evidencias' : 'Mis Evidencias');
+  var data = getData();
+  var user = currentUser;
+  var myCareers = [];
+  for (var i = 0; i < data.careers.length; i++) {
+    if (!isAdmin) {
+      if (user.careers && user.careers.length) { for (var j = 0; j < user.careers.length; j++) { if (data.careers[i].name === user.careers[j]) { myCareers.push(data.careers[i]); break; } } }
+      else if (user.group && data.careers[i].group === user.group) myCareers.push(data.careers[i]);
+    } else { myCareers.push(data.careers[i]); }
+  }
+  var activePeriod = null; for (var i = 0; i < data.periods.length; i++) { if (data.periods[i].isActive) { activePeriod = data.periods[i]; break; } }
+  var periodOpts = ''; for (var i = 0; i < data.periods.length; i++) { periodOpts += '<option value="' + data.periods[i].id + '"' + (data.periods[i].isActive?'selected':'') + '>' + data.periods[i].name + '</option>'; }
+  document.getElementById('mainContent').innerHTML = '<div class="fade-in"><div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2"><div class="d-flex gap-2 flex-wrap"><select class="form-select form-select-sm" id="evFilterCareer" style="width:auto;" onchange="renderEvidences()"><option value="">Todas las carreras</option>' + myCareers.map(function(c){return '<option value="'+c.id+'">'+c.name+'</option>';}).join('') + '</select><select class="form-select form-select-sm" id="evFilterStatus" style="width:auto;" onchange="renderEvidences()"><option value="">Todos los estados</option><option value="complete">Completo</option><option value="pending">Pendiente</option><option value="review">En Revisi\u00f3n</option></select><select class="form-select form-select-sm" id="evFilterPeriod" style="width:auto;" onchange="renderEvidences()">' + periodOpts + '</select></div><button class="btn btn-primary btn-sm" onclick="showAddEvidence()"><i class="fas fa-plus me-1"></i>' + (isAdmin ? 'Nueva Evidencia' : 'Subir Evidencia') + '</button></div>' + (activePeriod ? '<div class="alert-bar info"><i class="fas fa-info-circle"></i>Per\u00edodo activo: <strong>' + activePeriod.name + '</strong> | Fecha l\u00edmite: <strong>' + activePeriod.deadline + '</strong></div>' : '<div class="alert-bar danger"><i class="fas fa-exclamation-triangle"></i>No hay un per\u00edodo activo configurado</div>') + '<div class="card"><div class="card-body" id="evidencesContainer"><div class="text-center text-muted py-5">Cargando evidencias...</div></div></div></div>';
+  renderEvidences();
+};
+
+var pendingFiles = [];
+
+function renderEvidences() {
+  var data = getData();
+  var user = currentUser;
+  var isAdmin = user.role === 'admin';
+  var myCareers = [];
+  for (var i = 0; i < data.careers.length; i++) {
+    if (!isAdmin) { if (user.careers && user.careers.length) { for (var j = 0; j < user.careers.length; j++) { if (data.careers[i].name === user.careers[j]) { myCareers.push(data.careers[i]); break; } } } else if (user.group && data.careers[i].group === user.group) myCareers.push(data.careers[i]); }
+    else myCareers.push(data.careers[i]);
+  }
+  var myIds = []; for (var i = 0; i < myCareers.length; i++) myIds.push(myCareers[i].id);
+  var fCareer = document.getElementById('evFilterCareer'); var fStatus = document.getElementById('evFilterStatus'); var fPeriod = document.getElementById('evFilterPeriod');
+  var fcv = fCareer ? fCareer.value : ''; var fsv = fStatus ? fStatus.value : ''; var fpv = fPeriod ? fPeriod.value : '';
+  var evs = [];
+  for (var i = 0; i < data.evidences.length; i++) {
+    var e = data.evidences[i];
+    var match = false; for (var j = 0; j < myIds.length; j++) { if (e.careerId === myIds[j]) { match = true; break; } }
+    if (!match) continue;
+    if (fcv && e.careerId != fcv) continue;
+    if (fsv && e.status !== fsv) continue;
+    if (fpv && e.periodId != fpv) continue;
+    evs.push(e);
+  }
+  var container = document.getElementById('evidencesContainer');
+  if (!container) return;
+  if (!evs.length) { container.innerHTML = '<div class="empty-state"><i class="fas fa-folder-open"></i><p>No hay evidencias registradas</p></div>'; return; }
+  var rows = '';
+  for (var i = 0; i < evs.length; i++) {
+    var e = evs[i];
+    var period = null; for (var j = 0; j < data.periods.length; j++) { if (data.periods[j].id === e.periodId) { period = data.periods[j]; break; } }
+    var career = null; for (var j = 0; j < data.careers.length; j++) { if (data.careers[j].id === e.careerId) { career = data.careers[j]; break; } }
+    var crit = null; for (var j = 0; j < data.criteria.length; j++) { if (data.criteria[j].id === e.criteriaId) { crit = data.criteria[j]; break; } }
+    var ind = null; for (var j = 0; j < data.indicators.length; j++) { if (data.indicators[j].id === e.indicatorId) { ind = data.indicators[j]; break; } }
+    var elem = null; for (var j = 0; j < data.elements.length; j++) { if (data.elements[j].id === e.elementId) { elem = data.elements[j]; break; } }
+    var sb = ''; if (e.status === 'complete') sb = 'badge-complete Completo'; else if (e.status === 'review') sb = 'badge-review En Revisi\u00f3n'; else sb = 'badge-pending Pendiente';
+    var sp = sb.split(' ');
+    var filesHtml = ''; for (var j = 0; j < e.files.length; j++) { filesHtml += '<span class="badge bg-light text-dark me-1"><i class="fas fa-file me-1"></i>' + e.files[j] + '</span>'; }
+    if (!filesHtml) filesHtml = '<span class="text-muted">-</span>';
+    rows += '<tr><td style="font-size:0.8rem;">' + (period?period.name:'-') + '</td><td style="font-size:0.85rem;">' + (career?career.name:'-') + '</td><td style="font-size:0.8rem;">' + (crit?crit.name:'-') + '</td><td style="font-size:0.8rem;">' + (ind?ind.name:'-') + '</td><td style="font-size:0.8rem;">' + (elem?elem.name:'-') + '</td><td style="font-size:0.85rem;">' + (e.responsible||'-') + '</td><td><span class="badge-status ' + sp[0] + '">' + sp[1] + '</span></td><td style="font-size:0.8rem;">' + (e.uploadDate||'-') + '</td><td><div class="table-actions"><button class="btn btn-sm btn-outline-primary" onclick="showEditEvidence(' + e.id + ')" title="Editar"><i class="fas fa-edit"></i></button><button class="btn btn-sm btn-outline-info" onclick="showEvidenceDetail(' + e.id + ')" title="Detalle"><i class="fas fa-eye"></i></button><button class="btn btn-sm btn-outline-danger" onclick="deleteEvidence(' + e.id + ')" title="Eliminar"><i class="fas fa-trash"></i></button></div></td></tr>';
+  }
+  container.innerHTML = '<div class="table-responsive"><table class="table table-hover"><thead><tr><th>Per\u00edodo</th><th>Carrera</th><th>Criterio</th><th>Indicador</th><th>Elemento</th><th>Responsable</th><th>Estado</th><th>Subido</th><th>Acciones</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
+}
+function showAddEvidence() {
+  var data = getData();
+  var user = currentUser;
+  var isAdmin = user.role === 'admin';
+  var myCareers = [];
+  for (var i = 0; i < data.careers.length; i++) {
+    if (!isAdmin) { if (user.careers && user.careers.length) { for (var j = 0; j < user.careers.length; j++) { if (data.careers[i].name === user.careers[j]) { myCareers.push(data.careers[i]); break; } } } else if (user.group && data.careers[i].group === user.group) myCareers.push(data.careers[i]); }
+    else myCareers.push(data.careers[i]);
+  }
+  var periodOpts = ''; for (var i = 0; i < data.periods.length; i++) { periodOpts += '<option value="' + data.periods[i].id + '"' + (data.periods[i].isActive?'selected':'') + '>' + data.periods[i].name + (data.periods[i].isActive?' (Activo)':'') + '</option>'; }
+  openModal('Nueva Evidencia', '<div class="mb-3"><label class="form-label">Per\u00edodo Acad\u00e9mico</label><select class="form-select" id="evFormPeriod">' + periodOpts + '</select></div><div class="mb-3"><label class="form-label">Carrera</label><select class="form-select" id="evFormCareer" onchange="updateCriteriaSelect()">' + myCareers.map(function(c){return '<option value="'+c.id+'">'+c.name+'</option>';}).join('') + '</select></div><div class="mb-3"><label class="form-label">Criterio</label><select class="form-select" id="evFormCriteria" onchange="updateIndicatorSelect()"><option value="">Seleccione un criterio</option></select></div><div class="mb-3"><label class="form-label">Indicador</label><select class="form-select" id="evFormIndicator" onchange="updateElementSelect()"><option value="">Seleccione un indicador</option></select></div><div class="mb-3"><label class="form-label">Elemento Fundamental</label><select class="form-select" id="evFormElement"><option value="">Seleccione un elemento</option></select></div><div class="mb-3"><label class="form-label">Descripci\u00f3n</label><textarea class="form-control" id="evFormDesc" rows="2" placeholder="Describa la evidencia"></textarea></div><div class="mb-3"><label class="form-label">Archivos (PDF, Excel, Im\u00e1genes)</label><div class="drop-zone" onclick="document.getElementById(\'fileInput\').click()"><i class="fas fa-cloud-upload-alt"></i><p>Arrastre archivos aqu\u00ed o haga clic para seleccionar</p><input type="file" id="fileInput" multiple accept=".pdf,.xlsx,.xls,.png,.jpg,.jpeg" style="display:none;" onchange="handleFiles(this.files)"></div><div id="fileList" class="mt-2"></div></div>', '<button class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button><button class="btn btn-primary" onclick="saveEvidence()">Guardar Evidencia</button>');
+  setTimeout(function(){updateCriteriaSelect();}, 100);
+}
+
+function handleFiles(files) { for (var i = 0; i < files.length; i++) { var exists = false; for (var j = 0; j < pendingFiles.length; j++) { if (pendingFiles[j].name === files[i].name) { exists = true; break; } } if (!exists) pendingFiles.push(files[i]); } renderFileList(); }
+
+function renderFileList() {
+  var container = document.getElementById('fileList');
+  if (!container) return;
+  var html = '';
+  for (var i = 0; i < pendingFiles.length; i++) { html += '<div class="d-flex justify-content-between align-items-center p-1 border-bottom"><span><i class="fas fa-file me-2"></i>' + pendingFiles[i].name + ' (' + (pendingFiles[i].size/1024).toFixed(1) + ' KB)</span><button class="btn btn-sm btn-outline-danger" onclick="removeFile(' + i + ')"><i class="fas fa-times"></i></button></div>'; }
+  container.innerHTML = html;
+}
+
+function removeFile(idx) { pendingFiles.splice(idx, 1); renderFileList(); }
+
+function updateCriteriaSelect() {
+  var data = getData();
+  var careerId = parseInt(document.getElementById('evFormCareer').value);
+  var sel = document.getElementById('evFormCriteria');
+  if (!sel) return;
+  var crits = []; for (var i = 0; i < data.criteria.length; i++) { if (data.criteria[i].careerId === careerId) crits.push(data.criteria[i]); }
+  sel.innerHTML = '<option value="">Seleccione un criterio</option>';
+  for (var i = 0; i < crits.length; i++) { sel.innerHTML += '<option value="' + crits[i].id + '">' + crits[i].code + ' - ' + crits[i].name + '</option>'; }
+  updateIndicatorSelect();
+}
+
+function updateIndicatorSelect() {
+  var data = getData();
+  var criteriaId = parseInt(document.getElementById('evFormCriteria').value);
+  var sel = document.getElementById('evFormIndicator');
+  if (!sel) return;
+  if (!criteriaId) { sel.innerHTML = '<option value="">Seleccione un indicador</option>'; updateElementSelect(); return; }
+  var inds = []; for (var i = 0; i < data.indicators.length; i++) { if (data.indicators[i].criteriaId === criteriaId) inds.push(data.indicators[i]); }
+  sel.innerHTML = '<option value="">Seleccione un indicador</option>';
+  for (var i = 0; i < inds.length; i++) { sel.innerHTML += '<option value="' + inds[i].id + '">' + inds[i].code + ' - ' + inds[i].name + '</option>'; }
+  updateElementSelect();
+}
+
+function updateElementSelect() {
+  var data = getData();
+  var indicatorId = parseInt(document.getElementById('evFormIndicator').value);
+  var sel = document.getElementById('evFormElement');
+  if (!sel) return;
+  if (!indicatorId) { sel.innerHTML = '<option value="">Seleccione un elemento</option>'; return; }
+  var elems = []; for (var i = 0; i < data.elements.length; i++) { if (data.elements[i].indicatorId === indicatorId) elems.push(data.elements[i]); }
+  sel.innerHTML = '<option value="">Seleccione un elemento</option>';
+  for (var i = 0; i < elems.length; i++) { sel.innerHTML += '<option value="' + elems[i].id + '">' + elems[i].name + '</option>'; }
+}
+
+function saveEvidence() {
+  var data = getData();
+  var periodId = parseInt(document.getElementById('evFormPeriod').value);
+  var careerId = parseInt(document.getElementById('evFormCareer').value);
+  var criteriaId = parseInt(document.getElementById('evFormCriteria').value);
+  var indicatorId = parseInt(document.getElementById('evFormIndicator').value);
+  var elementId = parseInt(document.getElementById('evFormElement').value);
+  var desc = document.getElementById('evFormDesc').value.trim();
+  if (!periodId || !careerId || !criteriaId || !indicatorId) { alert('Complete los campos requeridos'); return; }
+  var fileNames = []; for (var i = 0; i < pendingFiles.length; i++) fileNames.push(pendingFiles[i].name);
+  var ev = { id: genId(data.evidences), periodId: periodId, careerId: careerId, criteriaId: criteriaId, indicatorId: indicatorId, elementId: elementId || null, desc: desc || '', files: fileNames, uploadDate: new Date().toISOString().split('T')[0], responsible: currentUser.name, status: fileNames.length ? 'complete' : 'pending', obs: '', history: [{a:'Creaci\u00f3n de evidencia',d:new Date().toISOString().split('T')[0],u:currentUser.name}] };
+  data.evidences.push(ev);
+  var cname = ''; for (var i = 0; i < data.careers.length; i++) { if (data.careers[i].id === careerId) { cname = data.careers[i].name; break; } }
+  data.activityLog.unshift({id:genId(data.activityLog),a:'Carga de evidencia',u:currentUser.name,d:new Date().toLocaleString('es-EC'),x:'Subi\u00f3 evidencia para '+cname});
+  saveData(data);
+  pendingFiles = [];
+  closeModal();
+  renderEvidences();
+  updateNotifBadge();
+}
+
+function showEditEvidence(id) {
+  var data = getData();
+  var ev = null; for (var i = 0; i < data.evidences.length; i++) { if (data.evidences[i].id === id) { ev = data.evidences[i]; break; } }
+  if (!ev) return;
+  var statusOpts = ''; var stmap = {pending:'Pendiente',complete:'Completo',review:'En Revisi\u00f3n'}; for (var k in stmap) { statusOpts += '<option value="' + k + '"' + (ev.status===k?'selected':'') + '>' + stmap[k] + '</option>'; }
+  var fileHtml = ''; for (var i = 0; i < ev.files.length; i++) { fileHtml += '<div class="d-flex justify-content-between align-items-center p-1 border-bottom"><span><i class="fas fa-file me-2"></i>' + ev.files[i] + '</span></div>'; }
+  if (!fileHtml) fileHtml = '<div class="text-muted">Sin archivos</div>';
+  openModal('Editar Evidencia', '<div class="mb-3"><label class="form-label">Descripci\u00f3n</label><textarea class="form-control" id="evEditDesc" rows="2">' + (ev.desc||'') + '</textarea></div><div class="mb-3"><label class="form-label">Estado</label><select class="form-select" id="evEditStatus">' + statusOpts + '</select></div><div class="mb-3"><label class="form-label">Observaciones</label><textarea class="form-control" id="evEditObs" rows="2">' + (ev.obs||'') + '</textarea></div><div class="mb-3"><label class="form-label">Archivos actuales</label>' + fileHtml + '</div>', '<button class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button><button class="btn btn-primary" onclick="updateEvidence(' + id + ')">Actualizar</button>');
+}
+
+function updateEvidence(id) {
+  var data = getData();
+  var ev = null; for (var i = 0; i < data.evidences.length; i++) { if (data.evidences[i].id === id) { ev = data.evidences[i]; break; } }
+  if (!ev) return;
+  ev.desc = document.getElementById('evEditDesc').value.trim();
+  ev.status = document.getElementById('evEditStatus').value;
+  ev.obs = document.getElementById('evEditObs').value.trim();
+  ev.history.unshift({a:'Actualizaci\u00f3n de evidencia',d:new Date().toISOString().split('T')[0],u:currentUser.name});
+  saveData(data);
+  closeModal();
+  renderEvidences();
+}
+
+function showEvidenceDetail(id) {
+  var data = getData();
+  var ev = null; for (var i = 0; i < data.evidences.length; i++) { if (data.evidences[i].id === id) { ev = data.evidences[i]; break; } }
+  if (!ev) return;
+  var gC = function(id){for(var i=0;i<data.careers.length;i++){if(data.careers[i].id===id)return data.careers[i].name;}return'-';};
+  var gCr = function(id){for(var i=0;i<data.criteria.length;i++){if(data.criteria[i].id===id)return data.criteria[i].name;}return'-';};
+  var gI = function(id){for(var i=0;i<data.indicators.length;i++){if(data.indicators[i].id===id)return data.indicators[i].name;}return'-';};
+  var gE = function(id){if(!id)return'-';for(var i=0;i<data.elements.length;i++){if(data.elements[i].id===id)return data.elements[i].name;}return'-';};
+  var period = null; for(var i=0;i<data.periods.length;i++){if(data.periods[i].id===ev.periodId){period=data.periods[i];break;}}
+  var stMap = {complete:'Completo',pending:'Pendiente',review:'En Revisi\u00f3n',late:'Atrasado'};
+  var stBadge = ev.status==='complete'?'badge-complete':ev.status==='review'?'badge-review':'badge-pending';
+  var fileHtml = ''; for(var i=0;i<ev.files.length;i++){fileHtml+='<span class="badge bg-light text-dark me-1"><i class="fas fa-file me-1"></i>'+ev.files[i]+'</span>';}
+  if(!fileHtml)fileHtml='<span class="text-muted">Ninguno</span>';
+  var histHtml = ''; for(var i=0;i<ev.history.length;i++){histHtml+='<div class="d-flex justify-content-between border-bottom py-1" style="font-size:0.85rem;"><span>'+ev.history[i].a+'</span><span class="text-muted">'+ev.history[i].d+' - '+ev.history[i].u+'</span></div>';}
+  if(!histHtml)histHtml='<div class="text-muted">Sin historial</div>';
+  openModal('Detalle de Evidencia #'+ev.id, '<div class="row mb-2"><div class="col-4 fw-bold">Per\u00edodo:</div><div class="col-8">'+(period?period.name:'-')+'</div></div><div class="row mb-2"><div class="col-4 fw-bold">Carrera:</div><div class="col-8">'+gC(ev.careerId)+'</div></div><div class="row mb-2"><div class="col-4 fw-bold">Criterio:</div><div class="col-8">'+gCr(ev.criteriaId)+'</div></div><div class="row mb-2"><div class="col-4 fw-bold">Indicador:</div><div class="col-8">'+gI(ev.indicatorId)+'</div></div><div class="row mb-2"><div class="col-4 fw-bold">Elemento:</div><div class="col-8">'+gE(ev.elementId)+'</div></div><div class="row mb-2"><div class="col-4 fw-bold">Descripci\u00f3n:</div><div class="col-8">'+(ev.desc||'-')+'</div></div><div class="row mb-2"><div class="col-4 fw-bold">Estado:</div><div class="col-8"><span class="badge-status '+stBadge+'">'+(stMap[ev.status]||ev.status)+'</span></div></div><div class="row mb-2"><div class="col-4 fw-bold">Responsable:</div><div class="col-8">'+(ev.responsible||'-')+'</div></div><div class="row mb-2"><div class="col-4 fw-bold">Fecha de carga:</div><div class="col-8">'+(ev.uploadDate||'No subido')+'</div></div><div class="row mb-2"><div class="col-4 fw-bold">Observaciones:</div><div class="col-8">'+(ev.obs||'Ninguna')+'</div></div><div class="row mb-2"><div class="col-4 fw-bold">Archivos:</div><div class="col-8">'+fileHtml+'</div></div><hr><h6 style="font-size:0.9rem;color:var(--primary);"><i class="fas fa-history me-2"></i>Historial de Modificaciones</h6>'+histHtml, '<button class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>');
+}
+
+function deleteEvidence(id) {
+  if (!confirm('\u00bfEliminar esta evidencia permanentemente?')) return;
+  var data = getData();
+  data.evidences = data.evidences.filter(function(e){return e.id!==id;});
+  saveData(data);
+  renderEvidences();
+}
+views.reports = function() {
+  var isAdmin = currentUser.role === 'admin';
+  setPageTitle(isAdmin ? 'Reportes Globales' : 'Mis Reportes');
+  var data = getData();
+  var user = currentUser;
+  var myCareers = [];
+  for (var i = 0; i < data.careers.length; i++) {
+    if (!isAdmin) { if (user.careers && user.careers.length) { for (var j = 0; j < user.careers.length; j++) { if (data.careers[i].name === user.careers[j]) { myCareers.push(data.careers[i]); break; } } } else if (user.group && data.careers[i].group === user.group) myCareers.push(data.careers[i]); }
+    else myCareers.push(data.careers[i]);
+  }
+  var careerOpts = ''; for (var i = 0; i < myCareers.length; i++) { careerOpts += '<option value="' + myCareers[i].id + '">' + myCareers[i].name + '</option>'; }
+  var periodOpts = ''; for (var i = 0; i < data.periods.length; i++) { periodOpts += '<option value="' + data.periods[i].id + '"' + (data.periods[i].isActive?'selected':'') + '>' + data.periods[i].name + '</option>'; }
+  document.getElementById('mainContent').innerHTML = '<div class="fade-in"><div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2"><div class="d-flex gap-2"><select class="form-select form-select-sm" id="repFilterCareer" style="width:auto;" onchange="renderReports()"><option value="">' + (isAdmin ? 'Todas las carreras' : 'Mis carreras') + '</option>' + careerOpts + '</select><select class="form-select form-select-sm" id="repFilterPeriod" style="width:auto;" onchange="renderReports()">' + periodOpts + '</select></div><button class="btn btn-danger btn-sm" onclick="generatePDF()"><i class="fas fa-file-pdf me-1"></i>Descargar PDF</button></div><div class="row g-3 mb-3"><div class="col-md-4"><div class="stat-card bg-primary"><i class="fas fa-percentage icon"></i><div class="number" id="repPct">0%</div><div class="label">Cumplimiento General</div></div></div><div class="col-md-4"><div class="stat-card bg-success"><i class="fas fa-check icon"></i><div class="number" id="repComplete">0</div><div class="label">Evidencias Completas</div></div></div><div class="col-md-4"><div class="stat-card bg-warning"><i class="fas fa-exclamation icon"></i><div class="number" id="repPending">0</div><div class="label">Pendientes y Revisi\u00f3n</div></div></div></div><div class="card"><div class="card-header"><i class="fas fa-table me-2"></i>Reporte de Cumplimiento por Carrera</div><div class="card-body" id="reportContainer"><div class="text-center text-muted py-5">Cargando...</div></div></div><div class="card mt-3"><div class="card-header"><i class="fas fa-history me-2"></i>Historial de Actividades</div><div class="card-body p-0"><div class="table-responsive"><table class="table table-hover mb-0"><thead><tr><th>Acci\u00f3n</th><th>Usuario</th><th>Fecha</th><th>Detalles</th></tr></thead><tbody id="activityTableBody"></tbody></table></div></div></div></div>';
+  renderReports();
+};
+
+function renderReports() {
+  var data = getData();
+  var fCareer = document.getElementById('repFilterCareer'); var fPeriod = document.getElementById('repFilterPeriod');
+  var fcv = fCareer ? fCareer.value : ''; var fpv = fPeriod ? fPeriod.value : '';
+  var evs = [];
+  for (var i = 0; i < data.evidences.length; i++) {
+    var e = data.evidences[i];
+    if (fcv && e.careerId != fcv) continue;
+    if (fpv && e.periodId != fpv) continue;
+    evs.push(e);
+  }
+  var complete = 0, pending = 0, review = 0;
+  for (var i = 0; i < evs.length; i++) { if (evs[i].status === 'complete') complete++; else if (evs[i].status === 'review') review++; else pending++; }
+  var total = evs.length;
+  var pct = total ? Math.round(complete/total*100) : 0;
+  document.getElementById('repPct').textContent = pct + '%';
+  document.getElementById('repComplete').textContent = complete;
+  document.getElementById('repPending').textContent = (pending + review);
+  var container = document.getElementById('reportContainer');
+  if (!container) return;
+  var byCareer = {};
+  for (var i = 0; i < evs.length; i++) {
+    var e = evs[i]; var cName = ''; for (var j = 0; j < data.careers.length; j++) { if (data.careers[j].id === e.careerId) { cName = data.careers[j].name; break; } }
+    if (!cName) cName = 'Unknown';
+    if (!byCareer[cName]) byCareer[cName] = { total:0, complete:0, pending:0, review:0 };
+    byCareer[cName].total++;
+    if (e.status === 'complete') byCareer[cName].complete++;
+    else if (e.status === 'review') byCareer[cName].review++;
+    else byCareer[cName].pending++;
+  }
+  var rows = ''; var careerKeys = Object.keys(byCareer);
+  for (var i = 0; i < careerKeys.length; i++) {
+    var name = careerKeys[i]; var st = byCareer[name];
+    var pp = st.total ? Math.round(st.complete/st.total*100) : 0;
+    var cls = pp >= 80 ? 'bg-success' : pp >= 50 ? 'bg-warning' : 'bg-danger';
+    rows += '<tr><td><strong>' + name + '</strong></td><td><span class="text-success fw-bold">' + st.complete + '</span></td><td><span class="text-info fw-bold">' + st.review + '</span></td><td><span class="text-warning fw-bold">' + st.pending + '</span></td><td>' + st.total + '</td><td>' + pp + '%</td><td style="width:180px;"><div class="progress"><div class="progress-bar ' + cls + '" style="width:' + pp + '%"></div></div></td></tr>';
+  }
+  if (!rows) rows = '<tr><td colspan="7" class="text-center text-muted">Sin datos disponibles</td></tr>';
+  if (careerKeys.length > 1) { rows += '<tr class="table-active fw-bold"><td>TOTAL GENERAL</td><td>' + complete + '</td><td>' + review + '</td><td>' + pending + '</td><td>' + total + '</td><td>' + pct + '%</td><td><div class="progress"><div class="progress-bar" style="width:' + pct + '%"></div></div></td></tr>'; }
+  container.innerHTML = '<div class="table-responsive"><table class="table table-hover"><thead><tr><th>Carrera</th><th>Completas</th><th>En Revisi\u00f3n</th><th>Pendientes</th><th>Total</th><th>% Cumplimiento</th><th>Progreso</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
+  var tb = document.getElementById('activityTableBody');
+  if (tb) {
+    var filtered = data.activityLog;
+    if (fcv) { var cn = ''; for (var i = 0; i < data.careers.length; i++) { if (data.careers[i].id == fcv) { cn = data.careers[i].name; break; } } if (cn) { var arr = []; for (var i = 0; i < filtered.length; i++) { if (filtered[i].x.indexOf(cn) >= 0) arr.push(filtered[i]); } filtered = arr; } }
+    var actRows = '';
+    for (var i = 0; i < Math.min(15, filtered.length); i++) { actRows += '<tr><td style="font-size:0.85rem;">' + filtered[i].a + '</td><td style="font-size:0.85rem;">' + filtered[i].u + '</td><td style="font-size:0.8rem;white-space:nowrap;">' + filtered[i].d + '</td><td style="font-size:0.85rem;">' + filtered[i].x + '</td></tr>'; }
+    if (!actRows) actRows = '<tr><td colspan="4" class="text-center text-muted">Sin actividad registrada</td></tr>';
+    tb.innerHTML = actRows;
+  }
+}
+
+function generatePDF() {
+  var data = getData();
+  var content = document.getElementById('reportContainer') ? document.getElementById('reportContainer').innerHTML : '';
+  var fPeriod = document.getElementById('repFilterPeriod');
+  var periodName = fPeriod && fPeriod.value ? (function(){for(var i=0;i<data.periods.length;i++){if(data.periods[i].id==fPeriod.value)return data.periods[i].name;}return '';})() : 'Todos';
+  var win = window.open('', '_blank');
+  win.document.write('<!DOCTYPE html><html><head><title>Reporte SGE CACES</title><link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet"><style>body{padding:40px;font-family:sans-serif;}h1{color:#1a3a5c;border-bottom:2px solid #1a3a5c;padding-bottom:10px;font-size:1.5rem;}table{width:100%;border-collapse:collapse;margin:10px 0;}th,td{padding:8px 10px;border:1px solid #ddd;font-size:0.85rem;}th{background:#1a3a5c;color:white;text-align:left;}.footer{margin-top:50px;text-align:center;color:#6c757d;font-size:0.8rem;border-top:1px solid #ddd;padding-top:15px;}</style></head><body><h1>Reporte de Cumplimiento - SGE CACES</h1><p style="color:#555;">\u00c1rea Ciencias de la Vida y Tecnolog\u00edas<br>Per\u00edodo: ' + periodName + ' | Generado: ' + new Date().toLocaleString('es-EC') + '</p><hr>' + content + '<div class="footer">Sistema de Gesti\u00f3n de Evidencias - CACES | Documento generado autom\u00e1ticamente</div><script>window.onload=function(){window.print();setTimeout(function(){window.close()},500);};<' + '/script></body></html>');
+  win.document.close();
+}
+function renderCrud(key, title, items, columns, fields, dataKey) {
+  var colHeaders = ''; for (var i = 0; i < columns.length; i++) { colHeaders += '<th>' + columns[i].label + '</th>'; }
+  var rows = '';
+  for (var i = 0; i < items.length; i++) {
+    var item = items[i];
+    var cells = '';
+    for (var j = 0; j < columns.length; j++) {
+      var val = item[columns[j].key];
+      if (columns[j].render) val = columns[j].render(val);
+      cells += '<td>' + (val || '-') + '</td>';
+    }
+    rows += '<tr>' + cells + '<td><div class="table-actions"><button class="btn btn-sm btn-outline-secondary" onclick="showCrudForm(\'' + dataKey + '\',' + item.id + ',\'' + title.replace(/'/g,"\\'") + '\')"><i class="fas fa-edit"></i></button><button class="btn btn-sm btn-outline-danger" onclick="deleteCrudItem(\'' + dataKey + '\',' + item.id + ')"><i class="fas fa-trash"></i></button></div></td></tr>';
+  }
+  if (!rows) rows = '<tr><td colspan="' + (columns.length+1) + '" class="text-center text-muted py-4">No hay registros</td></tr>';
+  document.getElementById('mainContent').innerHTML = '<div class="fade-in"><div class="d-flex justify-content-between align-items-center mb-3"><h5 style="color:var(--primary);font-weight:600;margin:0;">' + title + ' (' + items.length + ')</h5><button class="btn btn-primary btn-sm" onclick="showCrudForm(\'' + dataKey + '\',null,\'' + title.replace(/'/g,"\\'") + '\')"><i class="fas fa-plus me-1"></i>Nuevo</button></div><div class="card"><div class="card-body p-0"><div class="table-responsive"><table class="table table-hover mb-0"><thead><tr>' + colHeaders + '<th style="width:100px;">Acciones</th></tr></thead><tbody>' + rows + '</tbody></table></div></div></div></div>';
+}
+
+var fieldConfigs = {
+  careers: [{key:'name',label:'Nombre de la Carrera',type:'text',required:true},{key:'code',label:'C\u00f3digo',type:'text',required:true},{key:'group',label:'Grupo',type:'select',options:[{value:1,label:'Grupo 1 - TI y Software'},{value:2,label:'Grupo 2 - Alimentos y Agropecuaria'},{value:3,label:'Grupo 3 - Arquitectura, Civil y Electricidad'}],required:true}],
+  periods: [{key:'name',label:'Nombre del Per\u00edodo',type:'text',required:true},{key:'startDate',label:'Fecha de Inicio',type:'date',required:true},{key:'endDate',label:'Fecha de Fin',type:'date',required:true},{key:'deadline',label:'Fecha L\u00edmite de Carga',type:'date',required:true},{key:'isActive',label:'Activo',type:'select',options:[{value:'true',label:'S\u00ed - Per\u00edodo activo'},{value:'false',label:'No - Per\u00edodo inactivo'}],required:true}],
+  users: [{key:'username',label:'Usuario',type:'text',required:true},{key:'password',label:'Contrase\u00f1a',type:'text',required:true},{key:'name',label:'Nombre Completo',type:'text',required:true},{key:'email',label:'Correo Electr\u00f3nico',type:'email',required:true},{key:'role',label:'Rol',type:'select',options:[{value:'admin',label:'Administrador General'},{value:'responsable',label:'Responsable de Comisi\u00f3n'}],required:true},{key:'group',label:'Grupo de Carreras',type:'select',options:[{value:'',label:'Sin grupo'},{value:1,label:'Grupo 1 - TI y Software'},{value:2,label:'Grupo 2 - Alimentos y Agropecuaria'},{value:3,label:'Grupo 3 - Arquitectura, Civil y Electricidad'}],required:false}]
+};
+
+function showCrudForm(dataKey, id, title) {
+  var data = getData();
+  var items = data[dataKey];
+  var item = null; if (id !== null && id !== 'null') { for (var i = 0; i < items.length; i++) { if (items[i].id === id) { item = items[i]; break; } } }
+  var isEdit = !!item;
+  var fields = fieldConfigs[dataKey] || [];
+  var formHtml = '';
+  for (var i = 0; i < fields.length; i++) {
+    var f = fields[i];
+    var val = item ? item[f.key] : '';
+    if (f.type === 'select') {
+      var opts = '';
+      for (var j = 0; j < f.options.length; j++) {
+        var o = f.options[j];
+        opts += '<option value="' + o.value + '"' + (String(val) === String(o.value) ? 'selected' : '') + '>' + o.label + '</option>';
+      }
+      formHtml += '<div class="mb-3"><label class="form-label">' + f.label + (f.required?' <span class="text-danger">*</span>':'') + '</label><select class="form-select" id="crudField_' + f.key + '"' + (f.required?' required':'') + '>' + opts + '</select></div>';
+    } else {
+      formHtml += '<div class="mb-3"><label class="form-label">' + f.label + (f.required?' <span class="text-danger">*</span>':'') + '</label><input type="' + f.type + '" class="form-control" id="crudField_' + f.key + '" value="' + (val||'') + '"' + (f.required?' required':'') + '></div>';
+    }
+  }
+  openModal((isEdit ? 'Editar ' : 'Nuevo ') + title, formHtml, '<button class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button><button class="btn btn-primary" onclick="saveCrudForm(\'' + dataKey + '\',' + (id||'null') + ')">' + (isEdit ? 'Actualizar' : 'Guardar') + '</button>');
+}
+
+function saveCrudForm(dataKey, id) {
+  var data = getData();
+  var items = data[dataKey];
+  var isEdit = id !== null && id !== 'null';
+  var keysMap = { careers: ['name','code','group'], periods: ['name','startDate','endDate','deadline','isActive'], users: ['username','password','name','email','role','group'] };
+  var keys = keysMap[dataKey] || [];
+  var obj = {};
+  for (var i = 0; i < keys.length; i++) {
+    var el = document.getElementById('crudField_' + keys[i]);
+    if (!el) continue;
+    var val = el.value;
+    if (keys[i] === 'group' && val !== '') val = parseInt(val);
+    if (keys[i] === 'isActive') val = (val === 'true');
+    obj[keys[i]] = val;
+  }
+  if (isEdit) {
+    var existing = null; for (var i = 0; i < items.length; i++) { if (items[i].id === id) { existing = items[i]; break; } }
+    if (existing) { for (var k in obj) { existing[k] = obj[k]; } }
+  } else {
+    obj.id = genId(items);
+    if (dataKey === 'users') obj.careers = [];
+    items.push(obj);
+  }
+  if (dataKey === 'users' && obj.group) {
+    var careerNames = []; for (var i = 0; i < data.careers.length; i++) { if (data.careers[i].group === obj.group) careerNames.push(data.careers[i].name); }
+    var target = null; for (var i = 0; i < data.users.length; i++) { if (data.users[i].id === (isEdit ? id : obj.id)) { target = data.users[i]; break; } }
+    if (target) target.careers = careerNames;
+  }
+  saveData(data);
+  closeModal();
+  navigate(currentRoute);
+}
+
+function deleteCrudItem(dataKey, id) {
+  if (!confirm('\u00bfEliminar este registro?')) return;
+  var data = getData();
+  data[dataKey] = data[dataKey].filter(function(i){return i.id!==id;});
+  saveData(data);
+  navigate(currentRoute);
+}
+
+var modalInstance = null;
+function openModal(title, bodyHtml, footerHtml) {
+  document.getElementById('modalTitle').textContent = title;
+  document.getElementById('modalBody').innerHTML = bodyHtml;
+  document.getElementById('modalFooter').innerHTML = footerHtml || '';
+  var el = document.getElementById('genericModal');
+  if (modalInstance) modalInstance.dispose();
+  modalInstance = new bootstrap.Modal(el);
+  modalInstance.show();
+}
+function closeModal() { if (modalInstance) modalInstance.hide(); }
+
+function showNotifications() {
+  var data = getData();
+  var list = document.getElementById('notifList');
+  var html = '';
+  for (var i = 0; i < data.notifications.length; i++) {
+    var n = data.notifications[i];
+    html += '<div class="d-flex align-items-start gap-2 border-bottom p-2' + (n.read?' opacity-50':'') + '"><i class="fas fa-' + (n.type==='warning'?'exclamation-circle text-warning':n.type==='danger'?'times-circle text-danger':'info-circle text-info') + ' mt-1"></i><div><div style="font-size:0.85rem;">' + n.message + '</div><small class="text-muted">' + n.date + '</small></div></div>';
+  }
+  if (!html) html = '<div class="text-center text-muted py-4">No hay notificaciones</div>';
+  list.innerHTML = html;
+  for (var i = 0; i < data.notifications.length; i++) data.notifications[i].read = true;
+  saveData(data);
+  document.getElementById('notifBadge').textContent = '0';
+  var modal = new bootstrap.Modal(document.getElementById('notifModal'));
+  modal.show();
+}
+
+function updateNotifBadge() {
+  var data = getData();
+  var unread = 0; for (var i = 0; i < data.notifications.length; i++) { if (!data.notifications[i].read) unread++; }
+  document.getElementById('notifBadge').textContent = unread;
+}
+
+function setPageTitle(title) { document.getElementById('pageTitle').textContent = title; }
+
+function showApp() {
+  var user = getSession();
+  if (!user) return;
+  document.getElementById('loginScreen').style.display = 'none';
+  document.getElementById('app').style.display = 'block';
+  var initial = user.name.charAt(0).toUpperCase();
+  document.getElementById('headerAvatar').textContent = initial;
+  document.getElementById('headerName').textContent = user.name;
+  document.getElementById('sideAvatar').textContent = initial;
+  document.getElementById('sideName').textContent = user.name;
+  document.getElementById('sideRole').textContent = user.role === 'admin' ? 'Administrador' : 'Responsable';
+  updateNotifBadge();
+  buildSidebar();
+  navigate('dashboard');
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+  var session = getSession();
+  if (session) showApp();
+});
+
+</script>
+</body>
+</html>
